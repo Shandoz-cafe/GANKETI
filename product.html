@@ -126,6 +126,18 @@
         .history-tabs::-webkit-scrollbar { display: none; }
         .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
         .h-tab-btn.active { background: #222; color: var(--primary); }
+                /* ... ini kodingan CSS lu yang panjang-panjang di atasnya ... */
+        
+        .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
+        .h-tab-btn.active { background: #222; color: var(--primary); }
+
+        /* 🔥 OBAT ANTI COPY-PASTE (Matiin Blok Teks) 🔥 */
+        .p-title, .acc-content, .name, .price, .p-price, p {
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none;    /* Firefox */
+            -ms-user-select: none;     /* IE10+/Edge */
+            user-select: none;         /* Standard */
+        }        
     </style>
 </head>
 <body>
@@ -1087,7 +1099,27 @@
                 window.location.replace('index.html');
             });
         }
+        // ... (ini kodingan JS lu yang panjang-panjang di atasnya) ...
 
+        // 🔥 RADAR TOMBOL BACK HP YANG BENAR & AMAN 🔥
+        if (window.history && window.history.pushState) {
+            window.history.pushState({ page: "product" }, null, window.location.href);
+            window.addEventListener('popstate', function(e) {
+                window.location.replace('index.html');
+            });
+        }
+
+        // ==========================================================
+        // 🔥 RADAR ANTI MALING (Kunci Klik Kanan & Fitur Copy) 🔥
+        // ==========================================================
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault(); // Matiin klik kanan
+        });
+        
+        document.addEventListener('copy', function(e) {
+            e.preventDefault(); // Matiin fungsi copy
+            showToast("Maaf, fitur Copy dinonaktifkan! 🔒", "warning"); // Munculin notif popup
+        });
     </script>
 </body>
 </html>
