@@ -132,11 +132,20 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <header>
-        <button class="icon-btn" onclick="window.location.href='index.html'">←</button>
-        <div class="logo"><img src="ganketilogo.png" alt="GANKETI"></div>
+        <header>
+        <button class="icon-btn" onclick="window.location.href='index.html'" style="display: flex; align-items: center; justify-content: center; padding: 5px; margin-left: -5px; transition: 0.3s;" title="Kembali ke Home">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer; padding: 5px; transition: 0.3s;" title="Ke Halaman Utama">
+            <img src="ganketilogo.png" alt="GANKETI">
+        </div>
+        
         <button class="icon-btn" onclick="openCart()">🛒 <span class="cart-badge" id="cartCount">0</span></button>
     </header>
+
 
     <div class="breadcrumb">
         <a href="index.html" style="color:var(--text-dim); text-decoration:none;">HOME</a> / 
