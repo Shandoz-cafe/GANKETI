@@ -127,7 +127,6 @@
         .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
         .h-tab-btn.active { background: #222; color: var(--primary); }
 
-        /* 🔥 OBAT ANTI COPY-PASTE (Matiin Blok Teks) 🔥 */
         .p-title, .acc-content, .name, .price, .p-price, p {
             -webkit-user-select: none;
             -moz-user-select: none;
@@ -282,7 +281,7 @@
                 <div class="form-group"><label>Kota / Kabupaten *</label><input type="text" id="cCity" placeholder="Cth: Kota Bandung"></div>
                 <div class="form-group" style="position:relative;"><label>Kode Pos / Kecamatan *</label><input type="text" id="cDestSearch" placeholder="Ketik Kecamatan / Kode Pos..." oninput="searchBiteshipDest(this.value)" autocomplete="off"><input type="hidden" id="cDestId"><input type="hidden" id="cDestName"><div id="cDestResults" class="autocomplete-box"></div></div>
                 <div class="form-group"><label>Kelurahan / Desa *</label><input type="text" id="cVillage" placeholder="Cth: Gegerkalong"></div>
-                <div class="form-group"><label>Kode Pos *</label><input type="number" id="cZip" placeholder="Terisi otomatis..." readonly style="background: #111; color: #888;"></div>
+                <div class="form-group"><label>Kode Pos *</label><input type="number" id="cZip" placeholder="Ketik atau pilih kecamatan..." style="background: #111; color: #fff;"></div>
                 
                 <div style="margin-bottom: 20px;">
                     <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;"><input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini untuk pembelian selanjutnya</label>
@@ -362,6 +361,7 @@
         let isCheckoutPending = false; 
         let globalUserOrders = []; 
         let searchDestTimeout;
+        let wilayahCache = { provinces: null, regenciesByProv: {}, districtsByReg: {} };
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
         function updateCartCount() { 
@@ -688,28 +688,140 @@
             document.getElementById('mainModal').style.display = 'flex';
         }
 
+        async function getProvincesCached() {
+            if(wilayahCache.provinces) return wilayahCache.provinces;
+            const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+            wilayahCache.provinces = res.ok ? await res.json() : [];
+            return wilayahCache.provinces;
+        }
+
+        async function getRegenciesCached(provId) {
+            if(wilayahCache.regenciesByProv[provId]) return wilayahCache.regenciesByProv[provId];
+            const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
+            const data = res.ok ? await res.json() : [];
+            wilayahCache.regenciesByProv[provId] = data;
+            return data;
+        }
+
+        async function getDistrictsCached(regId) {
+            if(wilayahCache.districtsByReg[regId]) return wilayahCache.districtsByReg[regId];
+            const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${regId}.json`);
+            const data = res.ok ? await res.json() : [];
+            wilayahCache.districtsByReg[regId] = data;
+            return data;
+        }
+
         function searchBiteshipDest(query) {
             const resultBox = document.getElementById('cDestResults');
-            if(query.length < 3) { resultBox.style.display = 'none'; return; }
-            let prov = document.getElementById('cProv').value.trim(); let city = document.getElementById('cCity').value.trim();
-            let fullQuery = query; if(city) fullQuery = city + ' ' + fullQuery; if(prov) fullQuery = prov + ' ' + fullQuery;
+            const q = query.trim();
+            if(q.length < 2) { resultBox.style.display = 'none'; return; }
+
+            let prov = document.getElementById('cProv').value.trim();
+            let city = document.getElementById('cCity').value.trim();
+            let fullQuery = q;
+            if(city && !q.toLowerCase().includes(city.toLowerCase())) fullQuery = city + ' ' + fullQuery;
+            if(prov && !q.toLowerCase().includes(prov.toLowerCase())) fullQuery = prov + ' ' + fullQuery;
+
             clearTimeout(searchDestTimeout);
             searchDestTimeout = setTimeout(async () => {
-                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di sistem Kurir...</div>'; resultBox.style.display = 'block';
+                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari kecamatan & kode pos...</div>';
+                resultBox.style.display = 'block';
+
                 try {
                     const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(fullQuery)}&type=single`, { headers: { 'Authorization': BITESHIP_KEY } });
                     const data = await res.json();
-                    if(data.success && data.areas && data.areas.length > 0) {
-                        resultBox.innerHTML = data.areas.map(a => `<div class="biteship-item" onclick="selectBiteshipDest('${a.id}', '${a.name.replace(/'/g, "\\'")}', '${a.postal_code}')">${a.name}</div>`).join('');
-                    } else { resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#ef4444;">Kecamatan tidak ditemukan.</div>`; }
-                } catch(e) { resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server ongkir.</div>'; }
-            }, 600);
+                    if(res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
+                        resultBox.innerHTML = data.areas.map(a => {
+                            const safeName = String(a.name || '').replace(/'/g, "\\'");
+                            return `<div class="biteship-item" onclick="selectBiteshipDest('${a.id}', '${safeName}', '${a.postal_code || ''}')">${a.name}</div>`;
+                        }).join('');
+                        return;
+                    }
+                } catch(e) {}
+
+                try {
+                    const provinces = await getProvincesCached();
+                    const qLower = q.toLowerCase();
+                    const cityLower = city.toLowerCase();
+                    const provLower = prov.toLowerCase();
+
+                    const regLists = await Promise.all(
+                        provinces.map(p =>
+                            getRegenciesCached(p.id).then(regs => regs.map(reg => ({ ...reg, province_name: p.name })))
+                        )
+                    );
+                    const allRegs = regLists.flat();
+
+                    let candidateRegs = allRegs;
+                    if(cityLower.length >= 2) {
+                        const byCity = allRegs.filter(r => r.name.toLowerCase().includes(cityLower));
+                        if(byCity.length > 0) candidateRegs = byCity;
+                    } else if(provLower.length >= 2) {
+                        const byProv = allRegs.filter(r => r.province_name.toLowerCase().includes(provLower));
+                        if(byProv.length > 0) candidateRegs = byProv;
+                    }
+
+                    const matches = [];
+                    const batchSize = 20;
+                    for(let i = 0; i < candidateRegs.length; i += batchSize) {
+                        const chunk = candidateRegs.slice(i, i + batchSize);
+                        const chunkRes = await Promise.all(
+                            chunk.map(async reg => {
+                                const dists = await getDistrictsCached(reg.id);
+                                return dists
+                                    .filter(d => d.name.toLowerCase().includes(qLower))
+                                    .map(d => ({
+                                        id: `WILAYAH-${d.id}`,
+                                        districtName: d.name,
+                                        regencyName: reg.name,
+                                        provinceName: reg.province_name,
+                                        fullLabel: `Kec. ${d.name}, ${reg.name}, ${reg.province_name}`
+                                    }));
+                            })
+                        );
+                        matches.push(...chunkRes.flat());
+                        if(matches.length >= 20) break;
+                    }
+
+                    const safeRaw = q.replace(/'/g, "\\'");
+                    const customOption = `<div class="biteship-item" style="color:#f59e0b;" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeRaw}', '')">Gunakan kecamatan: <b>${q}</b></div>`;
+
+                    if(matches.length > 0) {
+                        resultBox.innerHTML = matches.slice(0, 20).map(item => {
+                            const safeLabel = item.fullLabel.replace(/'/g, "\\'");
+                            return `<div class="biteship-item" onclick="selectBiteshipDest('${item.id}', '${safeLabel}', '', '${item.districtName.replace(/'/g, "\\'")}', '${item.regencyName.replace(/'/g, "\\'")}', '${item.provinceName.replace(/'/g, "\\'")}')">${item.fullLabel}</div>`;
+                        }).join('') + customOption;
+                    } else {
+                        resultBox.innerHTML = customOption;
+                    }
+                } catch(err) {
+                    const safeRaw = q.replace(/'/g, "\\'");
+                    resultBox.innerHTML = `<div class="biteship-item" style="color:#f59e0b;" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeRaw}', '')">Gunakan kecamatan: <b>${q}</b></div>`;
+                }
+            }, 350);
         }
 
-        function selectBiteshipDest(id, fullName, zip) {
-            let shortName = fullName.split(',')[0].trim(); document.getElementById('cDestSearch').value = shortName; 
-            document.getElementById('cDestId').value = id; document.getElementById('cDestName').value = fullName;
-            if(zip) document.getElementById('cZip').value = zip; document.getElementById('cDestResults').style.display = 'none';
+        function selectBiteshipDest(id, fullName, zip, districtName = '', regencyName = '', provinceName = '') {
+            let parts = fullName.split(',').map(p => p.trim());
+            let shortName = districtName || parts[0].replace(/^Kec\.\s*/i, '').trim();
+            document.getElementById('cDestSearch').value = shortName; 
+            document.getElementById('cDestId').value = id;
+            document.getElementById('cDestName').value = fullName;
+
+            const cityEl = document.getElementById('cCity');
+            const provEl = document.getElementById('cProv');
+            if(regencyName && !cityEl.value.trim()) cityEl.value = regencyName;
+            else if(!regencyName && parts[1] && !cityEl.value.trim()) cityEl.value = parts[1];
+
+            if(provinceName && !provEl.value.trim()) provEl.value = provinceName;
+            else if(!provinceName && parts[2] && !provEl.value.trim()) provEl.value = parts[2];
+
+            const zipEl = document.getElementById('cZip');
+            zipEl.readOnly = false;
+            zipEl.style.background = "#111";
+            zipEl.style.color = "#fff";
+            if(zip) zipEl.value = zip;
+            document.getElementById('cDestResults').style.display = 'none';
         }
 
         function renderSavedAddresses() {
@@ -772,9 +884,10 @@
             const cEmail = document.getElementById('cEmail').value; const cName = document.getElementById('cName').value.trim(); const cPhone = document.getElementById('cPhone').value.trim(); 
             const cStreet = document.getElementById('cStreet').value.trim(); const cRT = document.getElementById('cRT').value.trim(); const cRW = document.getElementById('cRW').value.trim();
             const cProv = document.getElementById('cProv').value.trim(); const cCity = document.getElementById('cCity').value.trim(); const cVillage = document.getElementById('cVillage').value.trim(); const cZip = document.getElementById('cZip').value.trim();
-            const destSearch = document.getElementById('cDestSearch').value.trim(); const destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value;
+            const destSearch = document.getElementById('cDestSearch').value.trim(); let destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value || `${destSearch}, ${cCity}, ${cProv}`;
 
-            if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destId || !destSearch) { showToast("Lengkapi data alamat dan pilih KECAMATAN dari dropdown!"); return; }
+            if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat, kecamatan, dan kode pos!"); return; }
+            if(!destId) { destId = 'MANUAL-TEXT'; document.getElementById('cDestId').value = destId; }
             
             const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
             let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
@@ -793,6 +906,10 @@
             const adminCouriers = getAdminCourierChoices(cart[0]);
 
             try {
+                if(!destId || destId.startsWith('MANUAL-') || destId.startsWith('WILAYAH-')) {
+                    throw new Error("Gunakan tarif estimasi wilayah.");
+                }
+
                 let courierCodes = adminCouriers.map(c => c.split(' - ')[0].toLowerCase().replace(/j\&t/g, 'jnt').replace(/[^a-z0-9]/g, '')).filter(Boolean);
                 let formatCouriers = [...new Set(courierCodes)].join(',');
                 let originId = cart[0].originId;
