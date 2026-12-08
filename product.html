@@ -292,11 +292,7 @@
             </div>
 
             <div id="shippingOptionsArea" style="display:none;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
-                    <p style="font-size: 12px; color: #aaa; margin:0;">Pilih Jasa Pengiriman</p>
-                    <button type="button" onclick="toggleCourierDebug()" style="background:#1c1c1c; border:1px solid #333; color:#aaa; font-size:10px; padding:4px 8px; border-radius:4px; cursor:pointer;">🔍 Cek Data Kurir</button>
-                </div>
-                <pre id="courierDebugBox" style="display:none; background:#0a0a0a; border:1px solid #333; color:#4ade80; font-size:10px; padding:10px; border-radius:6px; overflow-x:auto; margin-bottom:12px;"></pre>
+                <p style="font-size: 12px; color: #aaa; margin-bottom: 15px; text-align:center;">Pilih Jasa Pengiriman</p>
                 <div id="courierListContainer"></div>
                 <div style="margin-top:20px; padding-top:15px; border-top:1px solid #333;">
                     <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom:10px;"><span style="color:#aaa;">Subtotal Produk:</span><b style="color:#fff;" id="sumSubtotal">Rp 0</b></div>
@@ -539,18 +535,6 @@
             for(const [k, v] of Object.entries(obj)) {
                 if(courierKeyRegex.test(k) && !excludeKeyRegex.test(k)) {
                     found.push(...scanCourierValue(v));
-                }
-            }
-
-            if(found.length === 0) {
-                const knownCourierRegex = /\b(DELIVEREE|GOJEK|GRAB|JNE|J&T|JNT|SICEPAT|ANTERAJA|POS|TIKI|INSTANT|SAME DAY|SAMEDAY|TRONTON|WING BOX|CARGO|VAN)\b/i;
-                for(const [k, v] of Object.entries(obj)) {
-                    if(typeof v === 'string' && knownCourierRegex.test(v)) {
-                        found.push(...scanCourierValue(v));
-                    } else if(Array.isArray(v)) {
-                        const arrStr = JSON.stringify(v);
-                        if(knownCourierRegex.test(arrStr)) found.push(...scanCourierValue(v));
-                    }
                 }
             }
 
@@ -861,37 +845,14 @@
 
         function clearAddressForm() { ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => document.getElementById(id).value = ''); }
 
-        const ADMIN_BITESHIP_POOL = [
-            'DELIVEREE - TRONTON WING BOX',
-            'DELIVEREE - VAN',
-            'GOJEK - INSTANT',
-            'GOJEK - SAME DAY',
-            'GRAB - INSTANT',
-            'GRAB - SAME DAY'
-        ];
-
-        function toggleCourierDebug() {
-            const box = document.getElementById('courierDebugBox');
-            if(!box) return;
-            box.style.display = box.style.display === 'none' ? 'block' : 'none';
-        }
-
         function parseCourierList(rawCouriers) {
             const cleaned = scanCourierValue(rawCouriers);
             if(cleaned.length > 0) return cleaned;
-            return ADMIN_BITESHIP_POOL;
+            return ['JNE', 'Pos Indonesia'];
         }
 
         function formatCourierDisplay(rawName) {
-            const clean = String(rawName).trim();
-            const upper = clean.toUpperCase();
-            if(upper.includes(' - ') || /\b(REGULER|REG|INSTANT|SAME DAY|SAMEDAY|CARGO|VAN|TRUCK|TRONTON|WING BOX|NEXT DAY|YES|OKE)\b/.test(upper)) {
-                return clean.toUpperCase();
-            }
-            const code = upper.replace(/J&T/g, 'JNT').replace(/\s+/g, '');
-            if(code === 'GOJEK' || code === 'GRAB') return `${upper} - INSTANT`;
-            if(code === 'DELIVEREE') return `${upper} - VAN`;
-            return `${upper} REGULER`;
+            return String(rawName).trim().toUpperCase();
         }
 
         function computeSyncedCourierRate(rawCourier, originText, destText, totalWeightGrams) {
@@ -1006,16 +967,6 @@
             const fromCart = extractCouriersFromObj(cart[0]);
             const rawDetectedCouriers = fromLive.length > 0 ? fromLive : (fromCurrent.length > 0 ? fromCurrent : fromCart);
             const courierList = parseCourierList(rawDetectedCouriers);
-
-            const debugBox = document.getElementById('courierDebugBox');
-            if(debugBox) {
-                debugBox.textContent = JSON.stringify({
-                    productId: (cart[0] && cart[0].id) || productId,
-                    detectedFromFirebase: rawDetectedCouriers,
-                    finalCourierList: courierList,
-                    firebaseKeys: liveProduct ? Object.keys(liveProduct) : []
-                }, null, 2);
-            }
 
             const originText = (liveProduct && liveProduct.origin) || (cart[0] && cart[0].origin) || (currentProduct && currentProduct.origin) || 'BANDUNG';
             const fullDestText = `${destName} ${cCity} ${cProv} ${cZip}`;
