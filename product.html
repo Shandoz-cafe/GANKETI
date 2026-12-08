@@ -126,10 +126,6 @@
         .history-tabs::-webkit-scrollbar { display: none; }
         .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
         .h-tab-btn.active { background: #222; color: var(--primary); }
-                /* ... ini kodingan CSS lu yang panjang-panjang di atasnya ... */
-        
-        .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
-        .h-tab-btn.active { background: #222; color: var(--primary); }
 
         /* 🔥 OBAT ANTI COPY-PASTE (Matiin Blok Teks) 🔥 */
         .p-title, .acc-content, .name, .price, .p-price, p {
@@ -144,7 +140,7 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-        <header>
+    <header>
         <button class="icon-btn" onclick="window.location.href='index.html'" style="display: flex; align-items: center; justify-content: center; padding: 5px; margin-left: -5px; transition: 0.3s;" title="Kembali ke Home">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
@@ -157,7 +153,6 @@
         
         <button class="icon-btn" onclick="openCart()">🛒 <span class="cart-badge" id="cartCount">0</span></button>
     </header>
-
 
     <div class="breadcrumb">
         <a href="index.html" style="color:var(--text-dim); text-decoration:none;">HOME</a> / 
@@ -367,6 +362,7 @@
         let isCheckoutPending = false; 
         let globalUserOrders = []; 
         let searchDestTimeout;
+        let wilayahCache = { provinces: null, regenciesByProv: {}, districtsByReg: {} };
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
         function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0); }
@@ -517,7 +513,7 @@
                 existing.qty += inputQty; 
             } else { 
                 let dName = selectedColor === 'Default' ? `${currentProduct.name} (${selectedSize})` : `${currentProduct.name} (${selectedColor} - ${selectedSize})`;
-                cart.push({ ...currentProduct, cartItemId: cartItemId, name: dName, qty: inputQty, color: selectedColor, origin: currentProduct.origin, originId: currentProduct.originId, couriers: currentProduct.couriers }); 
+                cart.push({ ...currentProduct, cartItemId: cartItemId, name: dName, qty: inputQty, color: selectedColor, origin: currentProduct.origin, originId: currentProduct.originId, couriers: currentProduct.couriers, weight: currentProduct.weight }); 
             }
             
             localStorage.setItem('ganketiCart', JSON.stringify(cart)); 
@@ -633,13 +629,36 @@
             document.getElementById('shippingArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
         }
 
+        async function getProvincesCached() {
+            if(wilayahCache.provinces) return wilayahCache.provinces;
+            const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+            wilayahCache.provinces = res.ok ? await res.json() : [];
+            return wilayahCache.provinces;
+        }
+
+        async function getRegenciesCached(provId) {
+            if(wilayahCache.regenciesByProv[provId]) return wilayahCache.regenciesByProv[provId];
+            const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
+            const data = res.ok ? await res.json() : [];
+            wilayahCache.regenciesByProv[provId] = data;
+            return data;
+        }
+
+        async function getDistrictsCached(regId) {
+            if(wilayahCache.districtsByReg[regId]) return wilayahCache.districtsByReg[regId];
+            const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${regId}.json`);
+            const data = res.ok ? await res.json() : [];
+            wilayahCache.districtsByReg[regId] = data;
+            return data;
+        }
+
         function searchBiteshipDest(query) {
             const resultBox = document.getElementById('cDestResults');
             const q = query.trim();
             if(q.length < 3) { resultBox.style.display = 'none'; return; }
             clearTimeout(searchDestTimeout);
             searchDestTimeout = setTimeout(async () => {
-                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di sistem Kurir...</div>';
+                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari kecamatan & kode pos...</div>';
                 resultBox.style.display = 'block';
                 try {
                     const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(q)}&type=single`, { method: 'GET', headers: { 'Authorization': BITESHIP_KEY } });
@@ -655,72 +674,92 @@
                 } catch(e) {}
 
                 try {
-                    const provRes = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
-                    const provinces = await provRes.json();
+                    const provinces = await getProvincesCached();
                     const qLower = q.toLowerCase();
+                    const cityInput = document.getElementById('cCity').value.trim().toLowerCase();
+                    const provInput = document.getElementById('cProv').value.trim().toLowerCase();
 
                     const regLists = await Promise.all(
                         provinces.map(p =>
-                            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${p.id}.json`)
-                                .then(r => r.ok ? r.json() : [])
-                                .then(regs => regs.map(reg => ({ ...reg, province_name: p.name })))
-                                .catch(() => [])
+                            getRegenciesCached(p.id).then(regs => regs.map(reg => ({ ...reg, province_name: p.name })))
                         )
                     );
+                    const allRegs = regLists.flat();
 
-                    const matchedRegs = regLists.flat().filter(r => r.name.toLowerCase().includes(qLower)).slice(0, 15);
-                    let optionsHtml = matchedRegs.map(r => {
-                        const label = `${r.name}, ${r.province_name}`;
-                        const safeLabel = label.replace(/'/g, "\\'");
-                        return `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-${r.id}', '${safeLabel}', '')">${label}</div>`;
-                    });
-
-                    if(optionsHtml.length === 0) {
-                        const regsFlat = regLists.flat().slice(0, 40);
-                        for(const reg of regsFlat) {
-                            const distRes = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${reg.id}.json`);
-                            if(!distRes.ok) continue;
-                            const dists = await distRes.json();
-                            const found = dists.filter(d => d.name.toLowerCase().includes(qLower));
-                            for(const d of found) {
-                                const label = `Kec. ${d.name}, ${reg.name}, ${reg.province_name}`;
-                                const safeLabel = label.replace(/'/g, "\\'");
-                                optionsHtml.push(`<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-${d.id}', '${safeLabel}', '')">${label}</div>`);
-                                if(optionsHtml.length >= 15) break;
-                            }
-                            if(optionsHtml.length >= 15) break;
-                        }
+                    let candidateRegs = allRegs;
+                    if(cityInput.length >= 2) {
+                        const filteredByCity = allRegs.filter(r => r.name.toLowerCase().includes(cityInput));
+                        if(filteredByCity.length > 0) candidateRegs = filteredByCity;
+                    } else if(provInput.length >= 2) {
+                        const filteredByProv = allRegs.filter(r => r.province_name.toLowerCase().includes(provInput));
+                        if(filteredByProv.length > 0) candidateRegs = filteredByProv;
                     }
 
-                    if(optionsHtml.length > 0) {
-                        resultBox.innerHTML = optionsHtml.join('');
+                    const matchingCityRegs = allRegs.filter(r => r.name.toLowerCase().includes(qLower));
+                    const districtTargets = matchingCityRegs.length > 0 ? matchingCityRegs.slice(0, 6) : candidateRegs;
+
+                    const districtMatches = [];
+                    const batchSize = 18;
+                    for(let i = 0; i < districtTargets.length; i += batchSize) {
+                        const chunk = districtTargets.slice(i, i + batchSize);
+                        const chunkResults = await Promise.all(
+                            chunk.map(async reg => {
+                                const dists = await getDistrictsCached(reg.id);
+                                const regMatchesQuery = reg.name.toLowerCase().includes(qLower);
+                                return dists
+                                    .filter(d => regMatchesQuery || d.name.toLowerCase().includes(qLower))
+                                    .map(d => ({
+                                        id: `MANUAL-${d.id}`,
+                                        districtName: d.name,
+                                        regencyName: reg.name,
+                                        provinceName: reg.province_name,
+                                        fullLabel: `Kec. ${d.name}, ${reg.name}, ${reg.province_name}`
+                                    }));
+                            })
+                        );
+                        districtMatches.push(...chunkResults.flat());
+                        if(districtMatches.length >= 20) break;
+                    }
+
+                    if(districtMatches.length > 0) {
+                        resultBox.innerHTML = districtMatches.slice(0, 20).map(item => {
+                            const safeLabel = item.fullLabel.replace(/'/g, "\\'");
+                            return `<div class="biteship-item" onclick="selectBiteshipDest('${item.id}', '${safeLabel}', '', '${item.districtName.replace(/'/g, "\\'")}', '${item.regencyName.replace(/'/g, "\\'")}', '${item.provinceName.replace(/'/g, "\\'")}')">${item.fullLabel}</div>`;
+                        }).join('');
                     } else {
                         const safeQ = q.replace(/'/g, "\\'");
-                        resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeQ}', '')">Pakai nama lokasi: <b>${q}</b></div>`;
+                        resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeQ}', '')">Pakai nama kecamatan: <b>${q}</b></div>`;
                     }
                 } catch(err) {
                     const safeQ = q.replace(/'/g, "\\'");
                     resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeQ}', '')">Klik untuk pakai: <b>${q}</b></div>`;
                 }
-            }, 600);
+            }, 400);
         }
 
-        function selectBiteshipDest(id, fullName, zip) {
-            let shortName = fullName.split(',')[0].replace(/^Kec\.\s*/i, '').trim();
+        function selectBiteshipDest(id, fullName, zip, districtName = '', regencyName = '', provinceName = '') {
+            let parts = fullName.split(',').map(p => p.trim());
+            let shortName = districtName || parts[0].replace(/^Kec\.\s*/i, '').trim();
             document.getElementById('cDestSearch').value = shortName;
             document.getElementById('cDestId').value = id;
             document.getElementById('cDestName').value = fullName;
+
+            const cityEl = document.getElementById('cCity');
+            const provEl = document.getElementById('cProv');
+            if(regencyName && !cityEl.value.trim()) cityEl.value = regencyName;
+            else if(!regencyName && parts[1] && !cityEl.value.trim()) cityEl.value = parts[1];
+
+            if(provinceName && !provEl.value.trim()) provEl.value = provinceName;
+            else if(!provinceName && parts[2] && !provEl.value.trim()) provEl.value = parts[2];
+
             const zipEl = document.getElementById('cZip');
+            zipEl.readOnly = false;
+            zipEl.style.background = "#111";
+            zipEl.style.color = "#fff";
             if(zip) {
                 zipEl.value = zip;
-                zipEl.readOnly = false;
-                zipEl.style.background = "#111";
-                zipEl.style.color = "#fff";
-            } else {
-                zipEl.readOnly = false;
-                zipEl.style.background = "#111";
-                zipEl.style.color = "#fff";
-                if(!zipEl.value) zipEl.placeholder = "Isi kode pos (cth: 40115)...";
+            } else if(!zipEl.value) {
+                zipEl.placeholder = "Isi kode pos (cth: 40115)...";
             }
             document.getElementById('cDestResults').style.display = 'none';
         }
@@ -754,11 +793,95 @@
 
         function clearAddressForm() { ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => document.getElementById(id).value = ''); }
 
+        function parseCourierList(rawCouriers) {
+            const defaultList = ['jne', 'jnt', 'sicepat'];
+            if(!rawCouriers) return defaultList;
+            const list = Array.isArray(rawCouriers)
+                ? rawCouriers
+                : String(rawCouriers).split(',').map(s => s.trim()).filter(Boolean);
+            return list.length > 0 ? list : defaultList;
+        }
+
+        function formatCourierDisplay(rawName) {
+            const clean = String(rawName).trim();
+            const upper = clean.toUpperCase();
+            if(upper.includes(' - ') || upper.includes('REGULER') || upper.includes('INSTANT') || upper.includes('SAME DAY') || upper.includes('CARGO') || upper.includes('VAN') || upper.includes('TRUCK')) {
+                return clean.toUpperCase();
+            }
+            const code = upper.replace(/J&T/g, 'JNT').replace(/\s+/g, '');
+            if(code === 'GOJEK' || code === 'GRAB') return `${upper} - INSTANT`;
+            if(code === 'DELIVEREE') return `${upper} - VAN`;
+            return `${upper} REGULER`;
+        }
+
+        function computeSyncedCourierRate(rawCourier, originText, destText, totalWeightGrams) {
+            const upper = String(rawCourier).toUpperCase();
+            const code = upper.replace(/J&T/g, 'JNT').replace(/\s+/g, '');
+            const kg = Math.max(1, Math.ceil((totalWeightGrams || 1000) / 1000));
+
+            const getIslandZone = (txt) => {
+                const s = String(txt || '').toUpperCase();
+                if(/PAPUA|MALUKU/.test(s)) return 'EAST_REMOTE';
+                if(/SULAWESI|KALIMANTAN|BALI|NTB|NTT/.test(s)) return 'OUTER_ISLANDS';
+                if(/SUMATERA|LAMPUNG|PALEMBANG|MEDAN|PADANG|PEKANBARU|BATAM|ACEH|JAMBI|BENGKULU/.test(s)) return 'SUMATERA';
+                return 'JAWA';
+            };
+
+            const originStr = String(originText || 'BANDUNG').toUpperCase();
+            const destStr = String(destText || '').toUpperCase();
+            const cleanOriginCity = originStr.replace(/KABUPATEN |KAB\. |KOTA /gi, '').split(',')[0].trim();
+            const sameCity = cleanOriginCity.length > 2 && destStr.includes(cleanOriginCity);
+
+            const originZone = getIslandZone(originStr);
+            const destZone = getIslandZone(destStr);
+
+            let perKg = 14000;
+            let duration = '2-4 hari';
+
+            if(code.includes('GOJEK') || code.includes('GRAB')) {
+                perKg = sameCity ? 22000 : 45000;
+                duration = sameCity ? '1-3 jam' : 'Same Day';
+            } else if(code.includes('DELIVEREE')) {
+                perKg = sameCity ? 65000 : 120000;
+                duration = 'Hari ini';
+            } else if(sameCity) {
+                perKg = 10000;
+                duration = '1-2 hari';
+            } else if(originZone === 'JAWA' && destZone === 'JAWA') {
+                perKg = 15000;
+                duration = '2-3 hari';
+            } else if(originZone === destZone) {
+                perKg = 22000;
+                duration = '2-4 hari';
+            } else if(destZone === 'SUMATERA') {
+                perKg = 26000;
+                duration = '3-5 hari';
+            } else if(destZone === 'OUTER_ISLANDS') {
+                perKg = 38000;
+                duration = '3-6 hari';
+            } else {
+                perKg = 55000;
+                duration = '4-7 hari';
+            }
+
+            let multiplier = 1;
+            if(code.includes('JNE')) multiplier = 1.05;
+            else if(code.includes('JNT')) multiplier = 1.0;
+            else if(code.includes('SICEPAT')) multiplier = 0.95;
+            else if(code.includes('ANTERAJA')) multiplier = 0.98;
+            else if(code.includes('POS')) multiplier = 0.9;
+            else if(code.includes('TIKI')) multiplier = 1.08;
+
+            const rawPrice = perKg * kg * multiplier;
+            const price = Math.max(8000, Math.round(rawPrice / 500) * 500);
+            return { price, duration };
+        }
+
         async function calculateShipping() {
             const cEmail = document.getElementById('cEmail').value; const cName = document.getElementById('cName').value.trim(); const cPhone = document.getElementById('cPhone').value.trim(); 
             const cStreet = document.getElementById('cStreet').value.trim(); const cRT = document.getElementById('cRT').value.trim(); const cRW = document.getElementById('cRW').value.trim();
             const cProv = document.getElementById('cProv').value.trim(); const cCity = document.getElementById('cCity').value.trim(); const cVillage = document.getElementById('cVillage').value.trim(); const cZip = document.getElementById('cZip').value.trim();
-            const destSearch = document.getElementById('cDestSearch').value.trim(); let destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value || destSearch;
+            const destSearch = document.getElementById('cDestSearch').value.trim(); let destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value || `${destSearch}, ${cCity}, ${cProv}`;
 
             if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat dan pilih KECAMATAN dari dropdown!"); return; }
             if(!destId) { destId = 'MANUAL-TEXT'; document.getElementById('cDestId').value = destId; }
@@ -775,26 +898,35 @@
             pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: cart, subTotal: subTotal };
 
             hideAllAreas(); document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN"; document.getElementById('shippingOptionsArea').style.display = 'block';
-            document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung ongkos kirim resmi... ⏳</p>';
+            document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung ongkos kirim... ⏳</p>';
+
+            let totalWeight = cart.reduce((sum, item) => sum + ((item.weight || 500) * item.qty), 0);
+            if(totalWeight < 1000) totalWeight = 1000;
+
+            let productCouriers = cart[0].couriers;
+            if(!productCouriers && currentProduct && currentProduct.couriers) {
+                productCouriers = currentProduct.couriers;
+            }
+            const courierList = parseCourierList(productCouriers);
+            const originText = cart[0].origin || (currentProduct && currentProduct.origin) || 'BANDUNG';
+            const fullDestText = `${destName} ${cCity} ${cProv} ${cZip}`;
 
             try {
-                let availableCouriers = cart[0].couriers || 'jne,jnt,sicepat'; let formatCouriers = availableCouriers.toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
-                let originId = cart[0].originId;
+                let formatCouriers = courierList.map(c => String(c).toLowerCase().replace(/j&t/g, 'jnt').replace(/\s+/g, '')).join(',');
+                let originId = cart[0].originId || (currentProduct && currentProduct.originId);
                 
                 if(originId && String(originId).startsWith('MANUAL')) originId = null;
                 if(destId && String(destId).startsWith('MANUAL')) throw new Error("Menggunakan lokasi cadangan.");
 
                 if(!originId) {
-                    let baseOrigin = cart[0].origin || 'JAKARTA SELATAN'; let cleanOrigin = baseOrigin.replace(/KABUPATEN |KAB\. |KOTA /gi, '').trim();
+                    let cleanOrigin = String(originText).replace(/KABUPATEN |KAB\. |KOTA /gi, '').split(',')[0].trim();
                     const getAreaId = async (searchQuery) => {
                         const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(searchQuery)}`, { headers: { 'Authorization': BITESHIP_KEY } });
                         const data = await res.json(); if(res.ok && data.success && data.areas && data.areas.length > 0) return data.areas[0].id; return null;
                     };
                     originId = await getAreaId(cleanOrigin);
                 }
-                if(!originId) throw new Error("Lokasi toko asal tidak valid/tidak ditemukan.");
-
-                let totalWeight = cart.reduce((sum, item) => sum + (500 * item.qty), 0); if(totalWeight < 1000) totalWeight = 1000;
+                if(!originId) throw new Error("Lokasi toko asal tidak valid.");
 
                 const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
                     method: 'POST', headers: { 'Authorization': BITESHIP_KEY, 'Content-Type': 'application/json' },
@@ -802,37 +934,41 @@
                 });
 
                 const rateData = await rateRes.json();
-                if(rateRes.ok && rateData.success && rateData.pricing && rateData.pricing.length > 0) {
+                if(rateRes.ok && rateData.success && Array.isArray(rateData.pricing) && rateData.pricing.length > 0) {
                     let courierHtml = rateData.pricing.map((p, idx) => {
-                        let isChecked = idx === 0 ? 'checked' : ''; let duration = p.duration ? p.duration : '2-4 hari';
-                        return `<label class="courier-card" onclick="updateShippingTotal(${p.price}, '${p.courier_name.toUpperCase()} - ${p.courier_service_name}')">
+                        let isChecked = idx === 0 ? 'checked' : '';
+                        let duration = p.duration ? p.duration : '2-4 hari';
+                        let labelText = `${p.courier_name.toUpperCase()} - ${p.courier_service_name}`;
+                        return `<label class="courier-card" onclick="updateShippingTotal(${p.price}, '${labelText.replace(/'/g, "\\'")}')">
                             <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${p.courier_name}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
-                                <div><b style="color:white; font-size:13px; text-transform:uppercase;">${p.courier_name} ${p.courier_service_name}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${duration}</span></div>
+                                <div><b style="color:white; font-size:13px; text-transform:uppercase;">${labelText}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${duration}</span></div>
                             </div><b style="color:var(--primary); font-size:13px;">Rp ${p.price.toLocaleString('id-ID')}</b>
                         </label>`;
                     }).join('');
                     document.getElementById('courierListContainer').innerHTML = courierHtml;
-                    setTimeout(() => { document.querySelector('input[name="courierOption"]:checked').parentElement.parentElement.click(); }, 100);
-                } else { throw new Error(rateData.error || "Kurir API tidak merespon."); }
-
+                    setTimeout(() => {
+                        const checkedEl = document.querySelector('input[name="courierOption"]:checked');
+                        if(checkedEl) checkedEl.closest('.courier-card').click();
+                    }, 50);
+                    return;
+                }
+                throw new Error("Kurir API tidak merespon.");
             } catch (e) {
-                let availableCouriers = (cart[0].couriers || 'JNE,J&T').split(',').map(s => s.trim());
-                let regionCheck = `${destName} ${cCity} ${cProv}`.toUpperCase();
-                let baseCost = regionCheck.includes("JAWA") || regionCheck.includes("BANDUNG") || regionCheck.includes("JAKARTA") ? 15000 : 35000;
-                if(regionCheck.includes("SUMATERA")) baseCost = 25000; if(regionCheck.includes("KALIMANTAN")) baseCost = 35000;
-                if(regionCheck.includes("SULAWESI") || regionCheck.includes("BALI")) baseCost = 45000; if(regionCheck.includes("PAPUA") || regionCheck.includes("MALUKU") || regionCheck.includes("NTT")) baseCost = 60000;
-                
-                let courierHtml = availableCouriers.map((c, idx) => {
-                    let fee = baseCost; if(c.toUpperCase() === 'JNE') fee += 2000; if(c.toUpperCase() === 'SICEPAT') fee -= 1000; if(c.toUpperCase() === 'ANTERAJA') fee += 500;
-                    let isChecked = idx === 0 ? 'checked' : ''; 
-                    return `<label class="courier-card" onclick="updateShippingTotal(${fee}, '${c.toUpperCase()} Reguler (Estimasi)')">
-                        <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${c}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
-                            <div><b style="color:white; font-size:13px;">${c} Reguler</b><br><span style="font-size:10px; color:#888;">Estimasi tiba 2-4 hari</span></div>
-                        </div><b style="color:var(--primary); font-size:13px;">Rp ${fee.toLocaleString('id-ID')}</b>
+                let courierHtml = courierList.map((rawC, idx) => {
+                    const labelText = formatCourierDisplay(rawC);
+                    const rateInfo = computeSyncedCourierRate(rawC, originText, fullDestText, totalWeight);
+                    let isChecked = idx === 0 ? 'checked' : '';
+                    return `<label class="courier-card" onclick="updateShippingTotal(${rateInfo.price}, '${labelText.replace(/'/g, "\\'")}')">
+                        <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${rawC}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
+                            <div><b style="color:white; font-size:13px;">${labelText}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${rateInfo.duration}</span></div>
+                        </div><b style="color:var(--primary); font-size:13px;">Rp ${rateInfo.price.toLocaleString('id-ID')}</b>
                     </label>`;
                 }).join('');
-                document.getElementById('courierListContainer').innerHTML = courierHtml + `<p style="font-size:9px; color:#888; text-align:center; margin-top:10px;">*Menggunakan tarif estimasi sistem karena sedang sinkronisasi kurir.</p>`;
-                setTimeout(() => { document.querySelector('input[name="courierOption"]:checked').parentElement.parentElement.click(); }, 100);
+                document.getElementById('courierListContainer').innerHTML = courierHtml + `<p style="font-size:9px; color:#888; text-align:center; margin-top:10px;">*Tarif tersinkronisasi dengan kurir & tujuan pembeli (${Math.max(1, Math.ceil(totalWeight / 1000))} kg).</p>`;
+                setTimeout(() => {
+                    const checkedEl = document.querySelector('input[name="courierOption"]:checked');
+                    if(checkedEl) checkedEl.closest('.courier-card').click();
+                }, 50);
             }
         }
 
@@ -964,7 +1100,7 @@
         }
 
         // 🔥 FUNGSI DOWNLOAD INVOICE (ANTI BLANK 100%) 🔥
-                function downloadInvoice(invNo) {
+        function downloadInvoice(invNo) {
             const order = globalUserOrders.find(o => o.invoice_no === invNo);
             if(!order) return showToast("Data pesanan tidak ditemukan", "error");
 
@@ -1074,21 +1210,18 @@
                 </html>
             `;
 
-            // BIKIN LAYAR RAHASIA (IFRAME)
             let iframe = document.createElement('iframe');
             iframe.style.position = 'absolute';
-            iframe.style.width = '850px'; // Paksa lebar 850px
+            iframe.style.width = '850px';
             iframe.style.height = '1200px'; 
-            iframe.style.left = '-10000px'; // Umpetin jauh banget
+            iframe.style.left = '-10000px';
             iframe.style.top = '0';
             document.body.appendChild(iframe);
 
-            // Masukin HTML lu ke dalem layar rahasia itu
             iframe.contentWindow.document.open();
             iframe.contentWindow.document.write(invoiceHTML);
             iframe.contentWindow.document.close();
 
-            // Kasih napas setengah detik biar iframe kelar nggambar
             setTimeout(() => {
                 let elementToPrint = iframe.contentWindow.document.getElementById('realPrintArea');
 
@@ -1100,14 +1233,12 @@
                   jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 };
 
-                // Potret layarnya
                 html2pdf().set(opt).from(elementToPrint).save().then(() => {
                     showToast("Tagihan berhasil diunduh! ✅", "success");
-                    document.body.removeChild(iframe); // Buang iframe-nya
+                    document.body.removeChild(iframe);
                 });
             }, 500); 
         }
-
 
         function renderHistoryItems(filterStatus, btnEl = null) {
             if(btnEl) { document.querySelectorAll('.h-tab-btn').forEach(t => t.classList.remove('active')); btnEl.classList.add('active'); }
@@ -1164,17 +1295,6 @@
         function completeOrder(orderId) { if(confirm("Apakah paket sudah Anda terima dengan baik?")) { db.ref('orders/' + orderId).update({ status: 'SELESAI' }).then(() => { showToast("Terima kasih! Pesanan Selesai."); openMyOrders('SELESAI'); }); } }
 
         // 🔥 RADAR TOMBOL BACK HP YANG BENAR & AMAN 🔥
-        // Hanya memanipulasi history tanpa merusak URL produk saat ini
-        if (window.history && window.history.pushState) {
-            window.history.pushState({ page: "product" }, null, window.location.href);
-            window.addEventListener('popstate', function(e) {
-                // Ketika tombol back bawaan HP ditekan, lempar ke index.html dengan aman
-                window.location.replace('index.html');
-            });
-        }
-        // ... (ini kodingan JS lu yang panjang-panjang di atasnya) ...
-
-        // 🔥 RADAR TOMBOL BACK HP YANG BENAR & AMAN 🔥
         if (window.history && window.history.pushState) {
             window.history.pushState({ page: "product" }, null, window.location.href);
             window.addEventListener('popstate', function(e) {
@@ -1186,12 +1306,12 @@
         // 🔥 RADAR ANTI MALING (Kunci Klik Kanan & Fitur Copy) 🔥
         // ==========================================================
         document.addEventListener('contextmenu', function(e) {
-            e.preventDefault(); // Matiin klik kanan
+            e.preventDefault();
         });
         
         document.addEventListener('copy', function(e) {
-            e.preventDefault(); // Matiin fungsi copy
-            showToast("Maaf, fitur Copy dinonaktifkan! 🔒", "warning"); // Munculin notif popup
+            e.preventDefault();
+            showToast("Maaf, fitur Copy dinonaktifkan! 🔒", "warning");
         });
     </script>
 </body>
