@@ -142,7 +142,7 @@
             <div style="display: flex; gap: 10px;"><div class="form-group" style="flex:1;"><label>Jumlah Stok</label><input type="number" id="eStock"></div><div class="form-group" style="flex:1;"><label>Harga Coret</label><input type="number" id="eOriginalPrice"></div></div>
             
             <div class="form-group" style="position:relative;">
-                <label>Kota Asal (Pilih dari Dropdown!)</label>
+                <label>Kota Asal (Pilih dari Dropdown Biteship!)</label>
                 <input type="text" id="eOrigin" placeholder="Ketik min 3 huruf..." oninput="searchBiteshipOrigin(this.value, 'e')" autocomplete="off">
                 <input type="hidden" id="eOriginId">
                 <div id="eOriginResults" class="autocomplete-box"></div>
@@ -266,8 +266,8 @@
                 <div style="display: flex; gap: 10px;"><div class="form-group" style="flex:1;"><label>Jumlah Stok</label><input type="number" id="pStock" placeholder="50"></div><div class="form-group" style="flex:1;"><label>Harga Coret</label><input type="number" id="pOriginalPrice" placeholder="Opsional"></div></div>
                 
                 <div class="form-group" style="position:relative;">
-                    <label>Dikirim Dari Kota Asal (Wajib Pilih Dropdown!)</label>
-                    <input type="text" id="pOrigin" placeholder="Ketik min 3 huruf (Cth: Sumedang)..." oninput="searchBiteshipOrigin(this.value, 'p')" autocomplete="off">
+                    <label>Dikirim Dari Kota Asal (Wajib Pilih Dropdown Biteship!)</label>
+                    <input type="text" id="pOrigin" placeholder="Ketik min 3 huruf (Cth: Kota Bandung)..." oninput="searchBiteshipOrigin(this.value, 'p')" autocomplete="off">
                     <input type="hidden" id="pOriginId">
                     <div id="pOriginResults" class="autocomplete-box"></div>
                 </div>
@@ -449,7 +449,6 @@
         let currentCategoriesData = []; let currentEditCatId = null;
         let currentFeaturedCatsData = {}; let currentEditFcId = null;
 
-        // 🔥 MESIN KOMPRESOR KUALITAS TINGGI 🔥
         function compressImage(file, maxWidth = 1000, quality = 0.8) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -500,15 +499,16 @@
                 if(res.ok && data.success && Array.isArray(data.couriers)) {
                     const mapUnique = new Map();
                     data.couriers.forEach(c => {
-                        const courierValue = (c.courier_name || c.courier_code || '').trim();
+                        const courierCode = (c.courier_code || c.courier_name || '').trim();
+                        const courierDisplay = (c.courier_name || courierCode).trim();
                         const serviceName = (c.courier_service_name || '').trim();
-                        const labelText = serviceName ? `${courierValue.toUpperCase()} - ${serviceName}` : courierValue.toUpperCase();
-                        const itemKey = `${courierValue.toLowerCase()}__${serviceName.toLowerCase()}`;
-                        if(courierValue && !mapUnique.has(itemKey)) {
+                        const labelText = serviceName ? `${courierDisplay.toUpperCase()} - ${serviceName}` : courierDisplay.toUpperCase();
+                        const itemKey = `${courierCode.toLowerCase()}__${serviceName.toLowerCase()}`;
+                        if(courierCode && !mapUnique.has(itemKey)) {
                             mapUnique.set(itemKey, {
-                                value: courierValue,
+                                value: labelText,
                                 label: labelText,
-                                searchText: `${courierValue} ${c.courier_code || ''} ${serviceName}`.toLowerCase()
+                                searchText: `${courierDisplay} ${courierCode} ${serviceName}`.toLowerCase()
                             });
                         }
                     });
@@ -552,68 +552,41 @@
 
         function searchBiteshipOrigin(query, type) {
             const resultBox = document.getElementById(type + 'OriginResults');
+            const idInput = document.getElementById(type + 'OriginId');
             const q = query.trim();
-            if(q.length < 3) { resultBox.style.display = 'none'; return; }
+            if (idInput) idInput.value = '';
+            if (q.length < 3) { resultBox.style.display = 'none'; return; }
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(async () => {
-                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di Biteship...</div>'; resultBox.style.display = 'block';
+                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari area resmi di Biteship...</div>';
+                resultBox.style.display = 'block';
                 try {
-                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(q)}&type=single`, { headers: { 'Authorization': BITESHIP_KEY } });
-                    const data = await res.json();
-                    if(res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
-                        resultBox.innerHTML = data.areas.map(a => { let fullText = `${a.name}, ${a.administrative_division_level_2_name}, ${a.administrative_division_level_1_name}`; return `<div class="biteship-item" onclick="selectBiteshipOrigin('${a.id}', '${a.name.replace(/'/g, "\\'")}', '${type}')">${fullText}</div>`; }).join('');
-                        return;
-                    }
-                } catch(e) {}
-
-                try {
-                    const provRes = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
-                    const provinces = await provRes.json();
-                    const qLower = q.toLowerCase();
-
-                    const regLists = await Promise.all(
-                        provinces.map(p =>
-                            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${p.id}.json`)
-                                .then(r => r.ok ? r.json() : [])
-                                .then(regs => regs.map(reg => ({ ...reg, province_name: p.name })))
-                                .catch(() => [])
-                        )
-                    );
-
-                    const matchedRegs = regLists.flat().filter(r => r.name.toLowerCase().includes(qLower)).slice(0, 15);
-                    let optionsHtml = matchedRegs.map(r => {
-                        const label = `${r.name}, ${r.province_name}`;
-                        return `<div class="biteship-item" onclick="selectBiteshipOrigin('MANUAL-${r.id}', '${label.replace(/'/g, "\\'")}', '${type}')">${label}</div>`;
+                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(q)}&type=single`, {
+                        headers: { 'Authorization': BITESHIP_KEY }
                     });
-
-                    if(optionsHtml.length === 0) {
-                        const regsFlat = regLists.flat().slice(0, 40);
-                        for(const reg of regsFlat) {
-                            const distRes = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${reg.id}.json`);
-                            if(!distRes.ok) continue;
-                            const dists = await distRes.json();
-                            const found = dists.filter(d => d.name.toLowerCase().includes(qLower));
-                            for(const d of found) {
-                                const label = `Kec. ${d.name}, ${reg.name}, ${reg.province_name}`;
-                                optionsHtml.push(`<div class="biteship-item" onclick="selectBiteshipOrigin('MANUAL-${d.id}', '${label.replace(/'/g, "\\'")}', '${type}')">${label}</div>`);
-                                if(optionsHtml.length >= 15) break;
-                            }
-                            if(optionsHtml.length >= 15) break;
-                        }
-                    }
-
-                    if(optionsHtml.length > 0) {
-                        resultBox.innerHTML = optionsHtml.join('');
+                    const data = await res.json();
+                    if (res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
+                        resultBox.innerHTML = data.areas.map(a => {
+                            const fullText = [a.name, a.administrative_division_level_2_name, a.administrative_division_level_1_name]
+                                .filter(Boolean)
+                                .join(', ');
+                            const safeName = fullText.replace(/'/g, "\\'");
+                            return `<div class="biteship-item" onclick="selectBiteshipOrigin('${a.id}', '${safeName}', '${type}')">${fullText}</div>`;
+                        }).join('');
                     } else {
-                        resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipOrigin('MANUAL-TEXT', '${q.replace(/'/g, "\\'")}', '${type}')">Pakai nama lokasi: <b>${q}</b></div>`;
+                        resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#f59e0b;">Area tidak ditemukan di Biteship. Coba kata kunci kota/kecamatan lain.</div>';
                     }
-                } catch(err) {
-                    resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipOrigin('MANUAL-TEXT', '${q.replace(/'/g, "\\'")}', '${type}')">Klik untuk pakai: <b>${q}</b></div>`;
+                } catch(e) {
+                    resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server Biteship.</div>';
                 }
-            }, 600);
+            }, 400);
         }
 
-        function selectBiteshipOrigin(id, shortName, type) { document.getElementById(type + 'Origin').value = shortName; document.getElementById(type + 'OriginId').value = id || 'MANUAL'; document.getElementById(type + 'OriginResults').style.display = 'none'; }
+        function selectBiteshipOrigin(id, shortName, type) {
+            document.getElementById(type + 'Origin').value = shortName;
+            document.getElementById(type + 'OriginId').value = id || '';
+            document.getElementById(type + 'OriginResults').style.display = 'none';
+        }
 
         db.ref('ui_categories').on('value', snap => {
             const data = snap.val(); 
@@ -689,7 +662,6 @@
             } else { throw new Error("Gagal ImgBB: " + data.error.message); }
         }
 
-        // 🔥 UPLOAD PRODUK + SIZE GUIDE 🔥
         async function uploadProduct() { 
             const name = document.getElementById('pName').value; 
             const desc = document.getElementById('pDesc').value.trim();
@@ -701,16 +673,17 @@
             const cost = document.getElementById('pCost').value; const price = document.getElementById('pPrice').value; const stock = document.getElementById('pStock').value; const orig = document.getElementById('pOriginalPrice').value; const files = document.getElementById('pImages').files;
             const link = document.getElementById('pLink').value.trim(); 
             const origin = document.getElementById('pOrigin').value.trim();
-            const originId = document.getElementById('pOriginId').value.trim() || 'MANUAL';
+            const originId = document.getElementById('pOriginId').value.trim();
             const checkedCouriers = [...new Set(Array.from(document.querySelectorAll('.pCourierCb:checked')).map(cb => cb.value))].join(', ');
             const checkedCats = Array.from(document.querySelectorAll('.pCatCb:checked')).map(cb => cb.value);
             
-            // Ambil data Size Guide
             const sizeGuideText = document.getElementById('pSizeText').value.trim();
             const sizeGuideImgFile = document.getElementById('pSizeImg').files[0];
             
             if(checkedCats.length === 0) return alert("Pilih minimal 1 kategori!");
-            if(!name || !cost || !price || !stock || !origin || !checkedCouriers || files.length===0) return alert("Lengkapi data yang wajib!");
+            if(!name || !cost || !price || !stock || !origin || !originId || originId.startsWith('MANUAL') || !checkedCouriers || files.length===0) {
+                return alert("Lengkapi data wajib dan pilih Kota Asal dari dropdown Biteship!");
+            }
             
             document.getElementById('statusMessage').innerHTML = "<span style='color:white;'>Mengirim data ke Satelit ImgBB... ⏳</span>";
             
@@ -748,7 +721,6 @@
             }
         }
 
-        // 🔥 EDIT PRODUK + SIZE GUIDE 🔥
         async function saveEditedProduct() {
             const checkedCats = Array.from(document.querySelectorAll('.eCatCb:checked')).map(cb => cb.value);
             const checkedCouriers = [...new Set(Array.from(document.querySelectorAll('.eCourierCb:checked')).map(cb => cb.value))];
@@ -756,8 +728,10 @@
             if(checkedCouriers.length === 0) return alert("Pilih minimal 1 kurir!");
             
             const originStr = document.getElementById('eOrigin').value.trim();
-            const originIdStr = document.getElementById('eOriginId').value.trim() || 'MANUAL';
-            if(!originStr) return alert("Isi Kota Asal terlebih dahulu!");
+            const originIdStr = document.getElementById('eOriginId').value.trim();
+            if(!originStr || !originIdStr || originIdStr.startsWith('MANUAL')) {
+                return alert("Pilih Kota Asal dari dropdown Biteship terlebih dahulu!");
+            }
 
             let u = { 
                 name: document.getElementById('eName').value, desc: document.getElementById('eDesc').value.trim(), 
@@ -799,7 +773,6 @@
                 document.getElementById('eStatusMessage').innerHTML = "<span style='color:#ef4444;'>❌ Gagal: " + error.message + "</span>";
             }
         }
-
 
         function renderManageProducts() {
             const list = document.getElementById('manageProductsList');
