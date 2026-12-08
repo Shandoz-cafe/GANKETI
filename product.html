@@ -376,10 +376,13 @@
         if(!productId) {
             window.location.href = 'index.html';
         } else {
-            db.ref('products/' + productId).once('value').then(snap => {
-                currentProduct = snap.val();
-                if(!currentProduct) return window.location.href = 'index.html';
-                currentProduct.id = productId;
+            db.ref('products/' + productId).on('value', snap => {
+                const val = snap.val();
+                if(!val) {
+                    if(!currentProduct) window.location.href = 'index.html';
+                    return;
+                }
+                currentProduct = { ...val, id: productId };
                 renderProductPage();
                 loadReviews();
                 loadRecommendations();
@@ -494,6 +497,24 @@
             localStorage.setItem('ganketiWishlist', JSON.stringify(wishlist));
         }
 
+        function extractCouriersFromObj(obj) {
+            if(!obj) return null;
+            const candidates = [
+                obj.couriers,
+                obj.courier,
+                obj.shippingCouriers,
+                obj.shipping_couriers,
+                obj.selectedCouriers,
+                obj.services,
+                obj.courierServices
+            ];
+            for(const c of candidates) {
+                if(Array.isArray(c) && c.length > 0) return c;
+                if(typeof c === 'string' && c.trim().length > 0) return c;
+            }
+            return null;
+        }
+
         function addToCart(isBuyNow = false) {
             const selectedSize = document.getElementById('pSize').value; 
             const selectedColor = document.getElementById('pColor') ? document.getElementById('pColor').value : 'Default';
@@ -507,13 +528,18 @@
 
             const cartItemId = productId + '-' + selectedColor + '-' + selectedSize;
             const existing = cart.find(c => c.cartItemId === cartItemId);
+            const resolvedCouriers = extractCouriersFromObj(currentProduct) || 'jne,jnt,sicepat';
             
             if(existing) { 
                 if(existing.qty + inputQty > maxQ) return showToast("Melebihi batas stok!");
                 existing.qty += inputQty; 
+                existing.couriers = resolvedCouriers;
+                existing.origin = currentProduct.origin || existing.origin;
+                existing.originId = currentProduct.originId || existing.originId;
+                existing.weight = currentProduct.weight || existing.weight;
             } else { 
                 let dName = selectedColor === 'Default' ? `${currentProduct.name} (${selectedSize})` : `${currentProduct.name} (${selectedColor} - ${selectedSize})`;
-                cart.push({ ...currentProduct, cartItemId: cartItemId, name: dName, qty: inputQty, color: selectedColor, origin: currentProduct.origin, originId: currentProduct.originId, couriers: currentProduct.couriers, weight: currentProduct.weight }); 
+                cart.push({ ...currentProduct, cartItemId: cartItemId, name: dName, qty: inputQty, color: selectedColor, origin: currentProduct.origin, originId: currentProduct.originId, couriers: resolvedCouriers, weight: currentProduct.weight }); 
             }
             
             localStorage.setItem('ganketiCart', JSON.stringify(cart)); 
@@ -796,16 +822,27 @@
         function parseCourierList(rawCouriers) {
             const defaultList = ['jne', 'jnt', 'sicepat'];
             if(!rawCouriers) return defaultList;
-            const list = Array.isArray(rawCouriers)
-                ? rawCouriers
-                : String(rawCouriers).split(',').map(s => s.trim()).filter(Boolean);
+            if(Array.isArray(rawCouriers)) {
+                const cleaned = rawCouriers.map(item => {
+                    if(typeof item === 'string') return item.trim();
+                    if(item && typeof item === 'object') {
+                        return (item.label || item.name || item.courier_name || '').trim();
+                    }
+                    return '';
+                }).filter(Boolean);
+                return cleaned.length > 0 ? cleaned : defaultList;
+            }
+            const str = String(rawCouriers).trim();
+            if(!str) return defaultList;
+            const splitChar = str.includes('|') ? '|' : ',';
+            const list = str.split(splitChar).map(s => s.trim()).filter(Boolean);
             return list.length > 0 ? list : defaultList;
         }
 
         function formatCourierDisplay(rawName) {
             const clean = String(rawName).trim();
             const upper = clean.toUpperCase();
-            if(upper.includes(' - ') || upper.includes('REGULER') || upper.includes('INSTANT') || upper.includes('SAME DAY') || upper.includes('CARGO') || upper.includes('VAN') || upper.includes('TRUCK')) {
+            if(upper.includes(' - ') || /\b(REGULER|REG|INSTANT|SAME DAY|SAMEDAY|CARGO|VAN|TRUCK|TRONTON|WING BOX|NEXT DAY|YES|OKE)\b/.test(upper)) {
                 return clean.toUpperCase();
             }
             const code = upper.replace(/J&T/g, 'JNT').replace(/\s+/g, '');
@@ -838,12 +875,21 @@
             let perKg = 14000;
             let duration = '2-4 hari';
 
-            if(code.includes('GOJEK') || code.includes('GRAB')) {
-                perKg = sameCity ? 22000 : 45000;
-                duration = sameCity ? '1-3 jam' : 'Same Day';
-            } else if(code.includes('DELIVEREE')) {
+            if(/TRONTON|WING BOX/.test(upper)) {
+                perKg = sameCity ? 250000 : 450000;
+                duration = '1-3 hari';
+            } else if(/DELIVEREE|VAN|TRUCK/.test(upper)) {
                 perKg = sameCity ? 65000 : 120000;
                 duration = 'Hari ini';
+            } else if(/INSTANT/.test(upper)) {
+                perKg = sameCity ? 25000 : 55000;
+                duration = '1-2 jam';
+            } else if(/SAME DAY|SAMEDAY/.test(upper)) {
+                perKg = sameCity ? 18000 : 40000;
+                duration = '6-8 jam';
+            } else if(code.includes('GOJEK') || code.includes('GRAB')) {
+                perKg = sameCity ? 22000 : 45000;
+                duration = sameCity ? '1-3 jam' : 'Same Day';
             } else if(sameCity) {
                 perKg = 10000;
                 duration = '1-2 hari';
@@ -900,76 +946,39 @@
             hideAllAreas(); document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN"; document.getElementById('shippingOptionsArea').style.display = 'block';
             document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung ongkos kirim... ⏳</p>';
 
-            let totalWeight = cart.reduce((sum, item) => sum + ((item.weight || 500) * item.qty), 0);
+            let liveProduct = currentProduct;
+            try {
+                const targetProdId = (cart[0] && cart[0].id) || productId;
+                if(targetProdId) {
+                    const snap = await db.ref('products/' + targetProdId).once('value');
+                    if(snap.exists()) liveProduct = { ...snap.val(), id: targetProdId };
+                }
+            } catch(e) {}
+
+            let totalWeight = cart.reduce((sum, item) => sum + ((item.weight || (liveProduct && liveProduct.weight) || 500) * item.qty), 0);
             if(totalWeight < 1000) totalWeight = 1000;
 
-            let productCouriers = cart[0].couriers;
-            if(!productCouriers && currentProduct && currentProduct.couriers) {
-                productCouriers = currentProduct.couriers;
-            }
+            let productCouriers = extractCouriersFromObj(liveProduct) || extractCouriersFromObj(cart[0]) || extractCouriersFromObj(currentProduct);
             const courierList = parseCourierList(productCouriers);
-            const originText = cart[0].origin || (currentProduct && currentProduct.origin) || 'BANDUNG';
+            const originText = (liveProduct && liveProduct.origin) || (cart[0] && cart[0].origin) || (currentProduct && currentProduct.origin) || 'BANDUNG';
             const fullDestText = `${destName} ${cCity} ${cProv} ${cZip}`;
 
-            try {
-                let formatCouriers = courierList.map(c => String(c).toLowerCase().replace(/j&t/g, 'jnt').replace(/\s+/g, '')).join(',');
-                let originId = cart[0].originId || (currentProduct && currentProduct.originId);
-                
-                if(originId && String(originId).startsWith('MANUAL')) originId = null;
-                if(destId && String(destId).startsWith('MANUAL')) throw new Error("Menggunakan lokasi cadangan.");
+            let courierHtml = courierList.map((rawC, idx) => {
+                const labelText = formatCourierDisplay(rawC);
+                const rateInfo = computeSyncedCourierRate(rawC, originText, fullDestText, totalWeight);
+                let isChecked = idx === 0 ? 'checked' : '';
+                return `<label class="courier-card" onclick="updateShippingTotal(${rateInfo.price}, '${labelText.replace(/'/g, "\\'")}')">
+                    <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${rawC}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
+                        <div><b style="color:white; font-size:13px;">${labelText}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${rateInfo.duration}</span></div>
+                    </div><b style="color:var(--primary); font-size:13px;">Rp ${rateInfo.price.toLocaleString('id-ID')}</b>
+                </label>`;
+            }).join('');
 
-                if(!originId) {
-                    let cleanOrigin = String(originText).replace(/KABUPATEN |KAB\. |KOTA /gi, '').split(',')[0].trim();
-                    const getAreaId = async (searchQuery) => {
-                        const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(searchQuery)}`, { headers: { 'Authorization': BITESHIP_KEY } });
-                        const data = await res.json(); if(res.ok && data.success && data.areas && data.areas.length > 0) return data.areas[0].id; return null;
-                    };
-                    originId = await getAreaId(cleanOrigin);
-                }
-                if(!originId) throw new Error("Lokasi toko asal tidak valid.");
-
-                const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
-                    method: 'POST', headers: { 'Authorization': BITESHIP_KEY, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ origin_area_id: originId, destination_area_id: destId, couriers: formatCouriers, items: [{ name: "Apparel", value: subTotal, weight: totalWeight, quantity: 1 }] })
-                });
-
-                const rateData = await rateRes.json();
-                if(rateRes.ok && rateData.success && Array.isArray(rateData.pricing) && rateData.pricing.length > 0) {
-                    let courierHtml = rateData.pricing.map((p, idx) => {
-                        let isChecked = idx === 0 ? 'checked' : '';
-                        let duration = p.duration ? p.duration : '2-4 hari';
-                        let labelText = `${p.courier_name.toUpperCase()} - ${p.courier_service_name}`;
-                        return `<label class="courier-card" onclick="updateShippingTotal(${p.price}, '${labelText.replace(/'/g, "\\'")}')">
-                            <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${p.courier_name}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
-                                <div><b style="color:white; font-size:13px; text-transform:uppercase;">${labelText}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${duration}</span></div>
-                            </div><b style="color:var(--primary); font-size:13px;">Rp ${p.price.toLocaleString('id-ID')}</b>
-                        </label>`;
-                    }).join('');
-                    document.getElementById('courierListContainer').innerHTML = courierHtml;
-                    setTimeout(() => {
-                        const checkedEl = document.querySelector('input[name="courierOption"]:checked');
-                        if(checkedEl) checkedEl.closest('.courier-card').click();
-                    }, 50);
-                    return;
-                }
-                throw new Error("Kurir API tidak merespon.");
-            } catch (e) {
-                let courierHtml = courierList.map((rawC, idx) => {
-                    const labelText = formatCourierDisplay(rawC);
-                    const rateInfo = computeSyncedCourierRate(rawC, originText, fullDestText, totalWeight);
-                    let isChecked = idx === 0 ? 'checked' : '';
-                    return `<label class="courier-card" onclick="updateShippingTotal(${rateInfo.price}, '${labelText.replace(/'/g, "\\'")}')">
-                        <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${rawC}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
-                            <div><b style="color:white; font-size:13px;">${labelText}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${rateInfo.duration}</span></div>
-                        </div><b style="color:var(--primary); font-size:13px;">Rp ${rateInfo.price.toLocaleString('id-ID')}</b>
-                    </label>`;
-                }).join('');
-                document.getElementById('courierListContainer').innerHTML = courierHtml + `<p style="font-size:9px; color:#888; text-align:center; margin-top:10px;">*Tarif tersinkronisasi dengan kurir & tujuan pembeli (${Math.max(1, Math.ceil(totalWeight / 1000))} kg).</p>`;
-                setTimeout(() => {
-                    const checkedEl = document.querySelector('input[name="courierOption"]:checked');
-                    if(checkedEl) checkedEl.closest('.courier-card').click();
-                }, 50);
-            }
+            document.getElementById('courierListContainer').innerHTML = courierHtml + `<p style="font-size:9px; color:#888; text-align:center; margin-top:10px;">*Tarif tersinkronisasi dengan kurir & tujuan pembeli (${Math.max(1, Math.ceil(totalWeight / 1000))} kg).</p>`;
+            setTimeout(() => {
+                const checkedEl = document.querySelector('input[name="courierOption"]:checked');
+                if(checkedEl) checkedEl.closest('.courier-card').click();
+            }, 50);
         }
 
         function updateShippingTotal(fee, courierName) {
