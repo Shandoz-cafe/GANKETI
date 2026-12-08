@@ -635,26 +635,94 @@
 
         function searchBiteshipDest(query) {
             const resultBox = document.getElementById('cDestResults');
-            if(query.length < 3) { resultBox.style.display = 'none'; return; }
-            let fullQuery = query.trim(); 
+            const q = query.trim();
+            if(q.length < 3) { resultBox.style.display = 'none'; return; }
             clearTimeout(searchDestTimeout);
             searchDestTimeout = setTimeout(async () => {
                 resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di sistem Kurir...</div>';
                 resultBox.style.display = 'block';
                 try {
-                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(fullQuery)}&type=single`, { method: 'GET', headers: { 'Authorization': BITESHIP_KEY } });
+                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(q)}&type=single`, { method: 'GET', headers: { 'Authorization': BITESHIP_KEY } });
                     const data = await res.json();
-                    if(data.success && data.areas && data.areas.length > 0) {
-                        resultBox.innerHTML = data.areas.map(a => { return `<div class="biteship-item" onclick="selectBiteshipDest('${a.id}', '${a.name.replace(/'/g, "\\'")}', '${a.postal_code}')">${a.name}</div>`; }).join('');
-                    } else { resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#ef4444;">Pesan Server: ${data.error || "Kecamatan tidak ditemukan. Ketik lebih spesifik."}</div>`; }
-                } catch(e) { resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server ongkir.</div>'; }
+                    if(res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
+                        resultBox.innerHTML = data.areas.map(a => {
+                            const fullText = `${a.name}, ${a.administrative_division_level_2_name || ''}, ${a.administrative_division_level_1_name || ''}`;
+                            const safeName = fullText.replace(/'/g, "\\'");
+                            return `<div class="biteship-item" onclick="selectBiteshipDest('${a.id}', '${safeName}', '${a.postal_code || ''}')">${fullText}</div>`;
+                        }).join('');
+                        return;
+                    }
+                } catch(e) {}
+
+                try {
+                    const provRes = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+                    const provinces = await provRes.json();
+                    const qLower = q.toLowerCase();
+
+                    const regLists = await Promise.all(
+                        provinces.map(p =>
+                            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${p.id}.json`)
+                                .then(r => r.ok ? r.json() : [])
+                                .then(regs => regs.map(reg => ({ ...reg, province_name: p.name })))
+                                .catch(() => [])
+                        )
+                    );
+
+                    const matchedRegs = regLists.flat().filter(r => r.name.toLowerCase().includes(qLower)).slice(0, 15);
+                    let optionsHtml = matchedRegs.map(r => {
+                        const label = `${r.name}, ${r.province_name}`;
+                        const safeLabel = label.replace(/'/g, "\\'");
+                        return `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-${r.id}', '${safeLabel}', '')">${label}</div>`;
+                    });
+
+                    if(optionsHtml.length === 0) {
+                        const regsFlat = regLists.flat().slice(0, 40);
+                        for(const reg of regsFlat) {
+                            const distRes = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${reg.id}.json`);
+                            if(!distRes.ok) continue;
+                            const dists = await distRes.json();
+                            const found = dists.filter(d => d.name.toLowerCase().includes(qLower));
+                            for(const d of found) {
+                                const label = `Kec. ${d.name}, ${reg.name}, ${reg.province_name}`;
+                                const safeLabel = label.replace(/'/g, "\\'");
+                                optionsHtml.push(`<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-${d.id}', '${safeLabel}', '')">${label}</div>`);
+                                if(optionsHtml.length >= 15) break;
+                            }
+                            if(optionsHtml.length >= 15) break;
+                        }
+                    }
+
+                    if(optionsHtml.length > 0) {
+                        resultBox.innerHTML = optionsHtml.join('');
+                    } else {
+                        const safeQ = q.replace(/'/g, "\\'");
+                        resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeQ}', '')">Pakai nama lokasi: <b>${q}</b></div>`;
+                    }
+                } catch(err) {
+                    const safeQ = q.replace(/'/g, "\\'");
+                    resultBox.innerHTML = `<div class="biteship-item" onclick="selectBiteshipDest('MANUAL-TEXT', '${safeQ}', '')">Klik untuk pakai: <b>${q}</b></div>`;
+                }
             }, 600);
         }
 
         function selectBiteshipDest(id, fullName, zip) {
-            let shortName = fullName.split(',')[0].trim(); document.getElementById('cDestSearch').value = shortName; 
-            document.getElementById('cDestId').value = id; document.getElementById('cDestName').value = fullName;
-            if(zip) document.getElementById('cZip').value = zip; document.getElementById('cDestResults').style.display = 'none';
+            let shortName = fullName.split(',')[0].replace(/^Kec\.\s*/i, '').trim();
+            document.getElementById('cDestSearch').value = shortName;
+            document.getElementById('cDestId').value = id;
+            document.getElementById('cDestName').value = fullName;
+            const zipEl = document.getElementById('cZip');
+            if(zip) {
+                zipEl.value = zip;
+                zipEl.readOnly = false;
+                zipEl.style.background = "#111";
+                zipEl.style.color = "#fff";
+            } else {
+                zipEl.readOnly = false;
+                zipEl.style.background = "#111";
+                zipEl.style.color = "#fff";
+                if(!zipEl.value) zipEl.placeholder = "Isi kode pos (cth: 40115)...";
+            }
+            document.getElementById('cDestResults').style.display = 'none';
         }
 
         function renderSavedAddresses() {
@@ -690,9 +758,10 @@
             const cEmail = document.getElementById('cEmail').value; const cName = document.getElementById('cName').value.trim(); const cPhone = document.getElementById('cPhone').value.trim(); 
             const cStreet = document.getElementById('cStreet').value.trim(); const cRT = document.getElementById('cRT').value.trim(); const cRW = document.getElementById('cRW').value.trim();
             const cProv = document.getElementById('cProv').value.trim(); const cCity = document.getElementById('cCity').value.trim(); const cVillage = document.getElementById('cVillage').value.trim(); const cZip = document.getElementById('cZip').value.trim();
-            const destSearch = document.getElementById('cDestSearch').value.trim(); const destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value;
+            const destSearch = document.getElementById('cDestSearch').value.trim(); let destId = document.getElementById('cDestId').value; const destName = document.getElementById('cDestName').value || destSearch;
 
-            if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destId || !destSearch) { showToast("Lengkapi data alamat dan pilih KECAMATAN dari dropdown!"); return; }
+            if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat dan pilih KECAMATAN dari dropdown!"); return; }
+            if(!destId) { destId = 'MANUAL-TEXT'; document.getElementById('cDestId').value = destId; }
             
             const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
             let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
@@ -712,11 +781,14 @@
                 let availableCouriers = cart[0].couriers || 'jne,jnt,sicepat'; let formatCouriers = availableCouriers.toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
                 let originId = cart[0].originId;
                 
+                if(originId && String(originId).startsWith('MANUAL')) originId = null;
+                if(destId && String(destId).startsWith('MANUAL')) throw new Error("Menggunakan lokasi cadangan.");
+
                 if(!originId) {
                     let baseOrigin = cart[0].origin || 'JAKARTA SELATAN'; let cleanOrigin = baseOrigin.replace(/KABUPATEN |KAB\. |KOTA /gi, '').trim();
                     const getAreaId = async (searchQuery) => {
                         const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(searchQuery)}`, { headers: { 'Authorization': BITESHIP_KEY } });
-                        const data = await res.json(); if(data && data.areas && data.areas.length > 0) return data.areas[0].id; return null;
+                        const data = await res.json(); if(res.ok && data.success && data.areas && data.areas.length > 0) return data.areas[0].id; return null;
                     };
                     originId = await getAreaId(cleanOrigin);
                 }
@@ -730,7 +802,7 @@
                 });
 
                 const rateData = await rateRes.json();
-                if(rateData.success && rateData.pricing && rateData.pricing.length > 0) {
+                if(rateRes.ok && rateData.success && rateData.pricing && rateData.pricing.length > 0) {
                     let courierHtml = rateData.pricing.map((p, idx) => {
                         let isChecked = idx === 0 ? 'checked' : ''; let duration = p.duration ? p.duration : '2-4 hari';
                         return `<label class="courier-card" onclick="updateShippingTotal(${p.price}, '${p.courier_name.toUpperCase()} - ${p.courier_service_name}')">
@@ -745,9 +817,10 @@
 
             } catch (e) {
                 let availableCouriers = (cart[0].couriers || 'JNE,J&T').split(',').map(s => s.trim());
-                let baseCost = destName.toUpperCase().includes("JAWA") || destName.toUpperCase().includes("BANDUNG") || destName.toUpperCase().includes("JAKARTA") ? 15000 : 35000;
-                if(destName.toUpperCase().includes("SUMATERA")) baseCost = 25000; if(destName.toUpperCase().includes("KALIMANTAN")) baseCost = 35000;
-                if(destName.toUpperCase().includes("SULAWESI") || destName.toUpperCase().includes("BALI")) baseCost = 45000; if(destName.toUpperCase().includes("PAPUA") || destName.toUpperCase().includes("MALUKU") || destName.toUpperCase().includes("NTT")) baseCost = 60000;
+                let regionCheck = `${destName} ${cCity} ${cProv}`.toUpperCase();
+                let baseCost = regionCheck.includes("JAWA") || regionCheck.includes("BANDUNG") || regionCheck.includes("JAKARTA") ? 15000 : 35000;
+                if(regionCheck.includes("SUMATERA")) baseCost = 25000; if(regionCheck.includes("KALIMANTAN")) baseCost = 35000;
+                if(regionCheck.includes("SULAWESI") || regionCheck.includes("BALI")) baseCost = 45000; if(regionCheck.includes("PAPUA") || regionCheck.includes("MALUKU") || regionCheck.includes("NTT")) baseCost = 60000;
                 
                 let courierHtml = availableCouriers.map((c, idx) => {
                     let fee = baseCost; if(c.toUpperCase() === 'JNE') fee += 2000; if(c.toUpperCase() === 'SICEPAT') fee -= 1000; if(c.toUpperCase() === 'ANTERAJA') fee += 500;
