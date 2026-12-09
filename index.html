@@ -176,13 +176,11 @@
         .newsletter input { width: 100%; max-width: 300px; padding: 12px; background: #111; border: 1px solid #333; color: white; border-radius: 4px; margin-bottom: 10px; outline: none;}
         .newsletter button { background: var(--primary); color: var(--bg); padding: 12px 20px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;}
 
-        /* 🔥 CSS TABS TRACK ORDER 🔥 */
         .history-tabs { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; scrollbar-width: none;}
         .history-tabs::-webkit-scrollbar { display: none; }
         .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
         .h-tab-btn.active { background: #222; color: var(--primary); }
 
-        /* 🔥 SCROLLING TRUST BANNER 🔥 */
         .trust-marquee { background: #0a0a0a; border-top: 1px solid #222; padding: 25px 0; overflow: hidden; position: relative; width: 100%; white-space: nowrap; display: flex; align-items: center; }
         .trust-track { display: inline-flex; animation: marqueeScroll 30s linear infinite; width: max-content; }
         .trust-track:hover { animation-play-state: paused; }
@@ -190,7 +188,6 @@
         .trust-track img:hover { filter: grayscale(0%) brightness(100%) opacity(1); transform: scale(1.1); }
         @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-        /* 🔥 SKELETON LOADING ALA SHOPEE/TOKOPEDIA 🔥 */
         .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; animation: pulseSkel 1.5s infinite; aspect-ratio: auto; }
         .skel-img { width: 100%; aspect-ratio: 1/1; background: #1a1a1a; }
         .skel-info { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
@@ -259,7 +256,7 @@
                     <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">🛡️ MASTERCARD ID CHECK</span>
                 </div>
             </div>
-            </div>
+        </div>
     </div>
 
     <header>
@@ -425,7 +422,7 @@
                 <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px;">✅ Secure Checkout.</p>
                 
                 <div id="savedAddressesContainer" style="display:none; margin-bottom: 20px;">
-                    <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan</h3>
+                    <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan Akun</h3>
                     <div id="savedAddressesList"></div>
                     <div style="text-align:right; margin-top:5px;">
                         <span style="font-size:11px; color:#3b82f6; cursor:pointer;" onclick="clearAddressForm()">+ Tambah Alamat Baru</span>
@@ -479,7 +476,7 @@
                 
                 <div style="margin-bottom: 20px;">
                     <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;">
-                        <input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini untuk pembelian selanjutnya
+                        <input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini ke akun yang sedang login
                     </label>
                 </div>
 
@@ -560,10 +557,19 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth(); const db = firebase.database();
 
+        localStorage.removeItem('ganketiCart');
+        localStorage.removeItem('ganketiAddresses');
+
         let globalProducts = []; let activeCategory = 'ALL'; 
-        let cart = JSON.parse(localStorage.getItem('ganketiCart') || '[]');
+        let cart = [];
         let currentUser = null; 
-        let savedAddresses = JSON.parse(localStorage.getItem('ganketiAddresses') || '[]');
+        let authInitialized = false;
+        let authReadyResolve;
+        const authReadyPromise = new Promise(resolve => {
+            authReadyResolve = resolve;
+        });
+
+        let savedAddresses = [];
         let pendingOrderData = null; 
         let selectedShippingCost = 0;
         let selectedCourierName = "";
@@ -573,6 +579,94 @@
         let isSharedItemOpened = false; 
 
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
+
+        function waitForAuthReady() {
+            if (authInitialized) return Promise.resolve(auth.currentUser || currentUser);
+            return Promise.race([
+                authReadyPromise,
+                new Promise(resolve => setTimeout(() => resolve(auth.currentUser || currentUser), 2500))
+            ]);
+        }
+
+        function updateCartCount() {
+            const countEl = document.getElementById('cartCount');
+            if (countEl) {
+                countEl.innerText = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            }
+        }
+
+        function getCartStorageKey(user = currentUser) {
+            return user && user.uid ? `ganketiCart_${user.uid}` : 'ganketiCart_guest';
+        }
+
+        function getAddressStorageKey(user = currentUser) {
+            return user && user.uid ? `ganketiAddresses_${user.uid}` : 'ganketiAddresses_guest';
+        }
+
+        function saveLocalUserData(user = currentUser) {
+            localStorage.setItem(getCartStorageKey(user), JSON.stringify(cart));
+            if (user && user.uid) {
+                localStorage.setItem(getAddressStorageKey(user), JSON.stringify(savedAddresses));
+            }
+            updateCartCount();
+        }
+
+        async function persistCartToAccount() {
+            saveLocalUserData(currentUser);
+            if (currentUser && currentUser.uid) {
+                try {
+                    await db.ref(`users/${currentUser.uid}/cart`).set(cart);
+                } catch (e) {
+                    console.warn("Gagal sinkron keranjang ke Firebase:", e);
+                }
+            }
+        }
+
+        async function loadUserAccountData(user) {
+            if (!user || !user.uid) {
+                cart = [];
+                savedAddresses = [];
+                updateCartCount();
+                renderSavedAddresses();
+                clearAddressForm();
+                return;
+            }
+
+            const localCart = JSON.parse(localStorage.getItem(getCartStorageKey(user)) || '[]');
+            const localAddr = JSON.parse(localStorage.getItem(getAddressStorageKey(user)) || '[]');
+            cart = Array.isArray(localCart) ? localCart : [];
+            savedAddresses = Array.isArray(localAddr) ? localAddr : [];
+            updateCartCount();
+            renderSavedAddresses();
+
+            try {
+                const [cartSnap, addrSnap] = await Promise.all([
+                    db.ref(`users/${user.uid}/cart`).once('value'),
+                    db.ref(`users/${user.uid}/addresses`).once('value')
+                ]);
+
+                if (cartSnap.exists()) {
+                    const fbCart = cartSnap.val();
+                    cart = Array.isArray(fbCart) ? fbCart : Object.values(fbCart || {});
+                } else if (cart.length > 0) {
+                    await db.ref(`users/${user.uid}/cart`).set(cart);
+                }
+
+                if (addrSnap.exists()) {
+                    const addrData = addrSnap.val();
+                    savedAddresses = addrData
+                        ? Object.entries(addrData).map(([firebaseKey, adr]) => ({ ...adr, firebaseKey }))
+                        : [];
+                } else {
+                    savedAddresses = [];
+                }
+
+                saveLocalUserData(user);
+                renderSavedAddresses();
+            } catch (e) {
+                console.warn("Gagal memuat data akun dari Firebase:", e);
+            }
+        }
 
         updateCartCount();
 
@@ -605,16 +699,34 @@
             setTimeout(() => { toast.style.animation = 'toastFadeOut 0.4s forwards'; setTimeout(() => toast.remove(), 400); }, 3500);
         }
 
-        auth.onAuthStateChanged(user => {
+        auth.onAuthStateChanged(async user => {
+            currentUser = user;
+            authInitialized = true;
+            if (authReadyResolve) {
+                authReadyResolve(user);
+                authReadyResolve = null;
+            }
+
             if (user) { 
-                currentUser = user; 
                 let displayName = user.displayName ? user.displayName.split(' ')[0] : 'User';
                 document.getElementById('sideLoginBtn').innerHTML = `Sign Out (${displayName})`;
+                await loadUserAccountData(user);
+                if (isCheckoutPending) {
+                    isCheckoutPending = false;
+                    goToShipping();
+                }
             } else { 
-                currentUser = null; 
                 document.getElementById('sideLoginBtn').innerHTML = `Sign In`; 
+                await loadUserAccountData(null);
             }
         });
+
+        auth.getRedirectResult().then(result => {
+            if (result && result.user) {
+                currentUser = result.user;
+                showToast(`Welcome, ${result.user.displayName || result.user.email}!`, 'success');
+            }
+        }).catch(() => {});
 
         function handleAuth() {
             if(currentUser) { 
@@ -688,12 +800,38 @@
         function loginWithGoogle() {
             const provider = new firebase.auth.GoogleAuthProvider(); 
             auth.signInWithPopup(provider).then((result) => { 
-                closeModal(); showToast(`Welcome, ${result.user.displayName}!`, 'success'); 
+                currentUser = result.user;
+                closeModal(); showToast(`Welcome, ${result.user.displayName || 'User'}!`, 'success'); 
                 if(isCheckoutPending) { isCheckoutPending = false; goToShipping(); }
-            }).catch(err => { showToast("Login Failed: " + err.message, 'error'); });
+            }).catch(err => {
+                if (
+                    err.code === 'auth/popup-blocked' ||
+                    err.code === 'auth/popup-closed-by-user' ||
+                    err.code === 'auth/operation-not-supported-in-this-environment'
+                ) {
+                    auth.signInWithRedirect(provider);
+                } else {
+                    showToast("Login Failed: " + err.message, 'error');
+                }
+            });
         }
 
-        function executeLogout() { auth.signOut().then(() => { closeModal(); showToast("Signed out successfully.", 'info'); }); }
+        function executeLogout() {
+            const prevUser = currentUser;
+            auth.signOut().then(() => {
+                if (prevUser && prevUser.uid) {
+                    localStorage.removeItem(getCartStorageKey(prevUser));
+                    localStorage.removeItem(getAddressStorageKey(prevUser));
+                }
+                cart = [];
+                savedAddresses = [];
+                updateCartCount();
+                renderSavedAddresses();
+                clearAddressForm();
+                closeModal();
+                showToast("Signed out successfully.", 'info');
+            });
+        }
 
         let clickCount = 0; let lastClickTime = 0;
         function secretAdminLogin() {
@@ -910,8 +1048,6 @@
         function openPreview(id) {
         }
 
-        function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0); }
-
         function openCart() {
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHOPPING CART";
             document.getElementById('cartArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
@@ -930,7 +1066,12 @@
             }
             document.getElementById('cartTotalDisplay').innerText = `Rp ${total.toLocaleString('id-ID')}`;
         }
-        function removeItem(index) { cart.splice(index, 1); localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount(); openCart(); }
+
+        async function removeItem(index) {
+            cart.splice(index, 1);
+            await persistCartToAccount();
+            openCart();
+        }
 
         let searchDestTimeout;
         function searchBiteshipDest(query) {
@@ -978,7 +1119,7 @@
         function renderSavedAddresses() {
             const container = document.getElementById('savedAddressesContainer');
             const list = document.getElementById('savedAddressesList');
-            if(savedAddresses.length > 0) {
+            if(currentUser && savedAddresses.length > 0) {
                 container.style.display = 'block';
                 list.innerHTML = savedAddresses.map((adr, index) => `
                     <div class="saved-address-card" onclick="useSavedAddress(${index})">
@@ -994,12 +1135,20 @@
             }
         }
 
-        function deleteSavedAddress(event, index) {
+        async function deleteSavedAddress(event, index) {
             event.stopPropagation(); 
-            if(confirm("Hapus alamat ini dari daftar tersimpan?")) {
+            if(!currentUser || !currentUser.uid || !savedAddresses[index]) return;
+            if(confirm("Hapus alamat ini dari daftar tersimpan akun?")) {
+                const key = savedAddresses[index].firebaseKey;
                 savedAddresses.splice(index, 1);
-                localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses));
+                saveLocalUserData(currentUser);
                 renderSavedAddresses();
+                if (key) {
+                    try {
+                        await db.ref(`users/${currentUser.uid}/addresses/${key}`).remove();
+                    } catch (e) {}
+                }
+                await loadUserAccountData(currentUser);
                 showToast("Alamat berhasil dihapus", "info");
             }
         }
@@ -1024,24 +1173,34 @@
         }
 
         function clearAddressForm() {
-            ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => document.getElementById(id).value = '');
+            ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
         }
 
-        function goToShipping() { 
-            if(cart.length === 0) { showToast("Your cart is empty!", 'warning'); return; }
+        async function goToShipping() { 
+            const activeUser = await waitForAuthReady();
+            currentUser = activeUser || auth.currentUser;
+
             if(!currentUser) { 
                 isCheckoutPending = true;
                 showToast("Silakan Login atau Daftar dulu untuk Checkout!", 'warning'); 
                 openAuthModal(); 
                 return; 
             }
+
+            await loadUserAccountData(currentUser);
+
+            if(cart.length === 0) { showToast("Your cart is empty!", 'warning'); return; }
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHIPPING INFO"; 
-            document.getElementById('cEmail').value = currentUser.email;
+            document.getElementById('cEmail').value = currentUser.email || '';
             
             renderSavedAddresses();
             
             if(document.getElementById('cName').value === "") document.getElementById('cName').value = currentUser.displayName || '';
             document.getElementById('shippingArea').style.display = 'block'; 
+            document.getElementById('mainModal').style.display = 'flex';
         }
 
         async function calculateShipping() {
@@ -1068,10 +1227,17 @@
             const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
             let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-            if(document.getElementById('saveAddressCheck').checked) {
+            if(document.getElementById('saveAddressCheck').checked && currentUser && currentUser.uid) {
                 let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
-                let isDuplicate = savedAddresses.some(a => a.street === newAdr.street && a.name === newAdr.name);
-                if(!isDuplicate) { savedAddresses.push(newAdr); localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses)); }
+                let isDuplicate = savedAddresses.some(a => a.street === newAdr.street && a.name === newAdr.name && String(a.zip) === String(newAdr.zip));
+                if(!isDuplicate) {
+                    try {
+                        await db.ref(`users/${currentUser.uid}/addresses`).push(newAdr);
+                        await loadUserAccountData(currentUser);
+                    } catch (e) {
+                        console.warn("Gagal simpan alamat ke Firebase:", e);
+                    }
+                }
             }
 
             pendingOrderData = {
@@ -1087,7 +1253,8 @@
 
             try {
                 let availableCouriers = cart[0].couriers || 'jne,jnt,sicepat';
-                let formatCouriers = availableCouriers.toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
+                if (Array.isArray(availableCouriers)) availableCouriers = availableCouriers.join(',');
+                let formatCouriers = String(availableCouriers).toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
                 
                 let originId = cart[0].originId;
                 
@@ -1152,7 +1319,8 @@
             } catch (e) {
                 console.warn("API Biteship error/limit, falling back to simulated rates:", e);
                 
-                let availableCouriers = (cart[0].couriers || 'JNE,J&T').split(',').map(s => s.trim());
+                let rawCouriers = cart[0].couriers || 'JNE,J&T';
+                let availableCouriers = (Array.isArray(rawCouriers) ? rawCouriers.join(',') : String(rawCouriers)).split(',').map(s => s.trim());
                 let baseCost = destName.toUpperCase().includes("JAWA") || destName.toUpperCase().includes("BANDUNG") || destName.toUpperCase().includes("JAKARTA") ? 15000 : 35000;
                 if(destName.toUpperCase().includes("SUMATERA")) baseCost = 25000;
                 if(destName.toUpperCase().includes("KALIMANTAN")) baseCost = 35000;
@@ -1281,7 +1449,8 @@
                         timestamp: Date.now() 
                     });
 
-                    cart = []; localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount();
+                    cart = [];
+                    await persistCartToAccount();
                     
                     window.snap.pay(midtransData.token, {
                         onSuccess: function(result){
@@ -1464,7 +1633,7 @@
             }
         }
 
-                        function downloadInvoice(invNo) {
+        function downloadInvoice(invNo) {
             const order = globalUserOrders.find(o => o.invoice_no === invNo);
             if(!order) return showToast("Data pesanan tidak ditemukan", "error");
 
@@ -1574,21 +1743,18 @@
                 </html>
             `;
 
-            // BIKIN LAYAR RAHASIA (IFRAME)
             let iframe = document.createElement('iframe');
             iframe.style.position = 'absolute';
-            iframe.style.width = '850px'; // Paksa lebar 850px
+            iframe.style.width = '850px';
             iframe.style.height = '1200px'; 
-            iframe.style.left = '-10000px'; // Umpetin jauh banget
+            iframe.style.left = '-10000px';
             iframe.style.top = '0';
             document.body.appendChild(iframe);
 
-            // Masukin HTML lu ke dalem layar rahasia itu
             iframe.contentWindow.document.open();
             iframe.contentWindow.document.write(invoiceHTML);
             iframe.contentWindow.document.close();
 
-            // Kasih napas setengah detik biar iframe kelar nggambar
             setTimeout(() => {
                 let elementToPrint = iframe.contentWindow.document.getElementById('realPrintArea');
 
@@ -1600,10 +1766,9 @@
                   jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 };
 
-                // Potret layarnya
                 html2pdf().set(opt).from(elementToPrint).save().then(() => {
                     showToast("Tagihan berhasil diunduh! ✅", "success");
-                    document.body.removeChild(iframe); // Buang iframe-nya
+                    document.body.removeChild(iframe);
                 });
             }, 500); 
         }
