@@ -6,7 +6,7 @@
     <title>GANKETI | Product Detail</title>
     <link rel="icon" href="ganketipreview.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ganketi.store/">
     <meta property="og:title" content="GANKETI | Authentic Streetwear">
@@ -43,7 +43,7 @@
         .p-title { font-family: 'Oswald', sans-serif; font-size: 28px; line-height: 1.2; text-transform: uppercase; margin-bottom: 10px; }
         .p-price { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 15px; }
         .p-strike { font-size: 14px; text-decoration: line-through; color: #ef4444; font-weight: normal; margin-right: 10px;}
-        
+
         .rating-summary { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 20px; color: #f59e0b; font-weight: bold;}
         .rating-summary span { color: var(--text-dim); font-weight: normal; }
 
@@ -88,7 +88,7 @@
         @media (min-width: 768px) { .modal { align-items: center; } }
         .modal-box { background: var(--surface); padding: 25px; border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;}
         @media (min-width: 768px) { .modal-box { border-radius: 12px; } }
-        
+
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
         .modal-title { font-family: 'Oswald', sans-serif; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
         .close-btn { color: var(--text-dim); font-size: 24px; cursor: pointer; line-height: 1; }
@@ -144,11 +144,11 @@
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
         </button>
-        
+
         <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer; padding: 5px; transition: 0.3s;" title="Ke Halaman Utama">
             <img src="ganketilogo.png" alt="GANKETI">
         </div>
-        
+
         <button class="icon-btn" onclick="openCart()">🛒 <span class="cart-badge" id="cartCount">0</span></button>
     </header>
 
@@ -172,7 +172,7 @@
 
             <div class="rating-summary" id="topRatingSummary">⭐⭐⭐⭐⭐ <span>(Belum ada ulasan)</span></div>
             <div class="p-price" id="pPriceHtml">Rp 0</div>
-            
+
             <p style="font-size: 12px; color:#4ade80; font-weight:bold; margin-bottom:20px; background:rgba(74,222,128,0.1); padding:8px; border-radius:4px; display:inline-block;" id="pStockAlert">In Stock</p>
 
             <div id="colorContainer"></div>
@@ -223,7 +223,7 @@
     <div class="modal" id="mainModal">
         <div class="modal-box">
             <div class="modal-header"><div class="modal-title" id="modalTitle" style="font-size: 14px; background:#222; padding:5px 10px; border-radius:4px;">MODAL</div><div class="close-btn" onclick="closeModal()">×</div></div>
-            
+
             <div id="cartArea" style="display:none;">
                 <div id="cartItemsList"></div>
                 <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 20px 0; border-top: 1px solid var(--border); padding-top: 15px;"><span>Total</span><span id="cartTotalDisplay" style="color: var(--primary);">Rp 0</span></div>
@@ -250,7 +250,7 @@
                 </div>
 
                 <div style="text-align:center; margin: 20px 0; color:#666; font-size:11px; text-transform:uppercase; letter-spacing:1px;">atau masuk dengan</div>
-                
+
                 <button class="btn-main" style="background:#fff; color:#000; display:flex; align-items:center; justify-content:center; gap:10px; text-transform:none; font-weight:600;" onclick="loginWithGoogle()">
                     <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" style="width:18px;"> Lanjutkan dengan Google
                 </button>
@@ -258,7 +258,7 @@
 
             <div id="shippingArea" style="display:none;">
                 <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px;">✅ Secure Checkout.</p>
-                
+
                 <div id="savedAddressesContainer" style="display:none; margin-bottom: 20px;">
                     <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan</h3>
                     <div id="savedAddressesList"></div>
@@ -270,10 +270,10 @@
                 <div class="form-group"><label>Email Akun</label><input type="email" id="cEmail" readonly></div>
                 <div class="form-group"><label>Nama Lengkap / Penerima</label><input type="text" id="cName" placeholder="Full Name"></div>
                 <div class="form-group"><label>Nomor WhatsApp</label><input type="number" id="cPhone" placeholder="08..."></div>
-                
+
                 <div style="border-top: 1px solid var(--border); margin: 20px 0; padding-top: 15px;"></div>
                 <h3 style="font-size: 14px; margin-bottom: 15px; color: var(--primary);">Shipping Address</h3>
-                
+
                 <div class="form-group"><label>Alamat Lengkap *</label><input type="text" id="cStreet" placeholder="Cth: Jl. Sudirman No. 10"></div>
                 <div style="display: flex; gap: 10px;"><div class="form-group" style="flex:1;"><label>RT *</label><input type="number" id="cRT" placeholder="001"></div><div class="form-group" style="flex:1;"><label>RW *</label><input type="number" id="cRW" placeholder="002"></div></div>
                 <div class="form-group"><label>Provinsi *</label><input type="text" id="cProv" placeholder="Cth: Jawa Barat"></div>
@@ -281,7 +281,7 @@
                 <div class="form-group" style="position:relative;"><label>Kode Pos / Kecamatan *</label><input type="text" id="cDestSearch" placeholder="Ketik Kecamatan / Kode Pos..." oninput="searchBiteshipDest(this.value)" autocomplete="off"><input type="hidden" id="cDestId"><input type="hidden" id="cDestName"><div id="cDestResults" class="autocomplete-box"></div></div>
                 <div class="form-group"><label>Kelurahan / Desa *</label><input type="text" id="cVillage" placeholder="Cth: Gegerkalong"></div>
                 <div class="form-group"><label>Kode Pos *</label><input type="number" id="cZip" placeholder="Terisi otomatis / ketik kode pos..." style="background: #111; color: #fff;"></div>
-                
+
                 <div style="margin-bottom: 20px;">
                     <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;"><input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini untuk pembelian selanjutnya</label>
                 </div>
@@ -301,7 +301,7 @@
             </div>
 
             <div id="paymentArea" style="display:none;"></div>
-            
+
             <div id="historyArea" style="display:none;">
                 <div class="history-tabs" id="historyTabsContainer">
                     <button class="h-tab-btn active" onclick="renderHistoryItems('UNPAID', this)">Belum Bayar</button>
@@ -315,7 +315,7 @@
             <div id="logoutConfirmArea" style="display:none; text-align:center;"><h3 style="font-size: 16px; margin-bottom: 10px;">Sign Out of Account?</h3><div style="display:flex; gap:10px;"><button class="btn-main" style="background:#333; color:white;" onclick="closeModal()">CANCEL</button><button class="btn-main" style="background:#ef4444;" onclick="executeLogout()">YES, SIGN OUT</button></div></div>
         </div>
     </div>
-    
+
     <div class="modal" id="reviewModal">
         <div class="modal-box">
             <h3 style="margin-bottom:15px; text-transform:uppercase; font-family:'Oswald'; border-bottom:1px solid #333; padding-bottom:10px;">Nilai Produk Ini</h3>
@@ -343,7 +343,7 @@
     <script>
         const firebaseConfig = { apiKey: "AIzaSyDoh1VBH6YEicKHPyViPi0NUsnILaTin8g", authDomain: "ganketi.firebaseapp.com", databaseURL: "https://ganketi-default-rtdb.firebaseio.com", projectId: "ganketi", storageBucket: "ganketi.firebasestorage.app", messagingSenderId: "61078873925", appId: "1:61078873925:web:c5bf3bdf7cc18f11d6002c" };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        
+
         const auth = firebase.auth();
         const db = firebase.database();
 
@@ -352,7 +352,7 @@
         let wishlist = JSON.parse(localStorage.getItem('ganketiWishlist') || '[]');
         let selectedRating = 5;
         let currentUser = null;
-        
+
         let savedAddresses = JSON.parse(localStorage.getItem('ganketiAddresses') || '[]');
         let pendingOrderData = null; 
         let selectedShippingCost = 0;
@@ -360,6 +360,7 @@
         let isCheckoutPending = false; 
         let globalUserOrders = []; 
         let searchDestTimeout;
+        const areaCache = {};
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
         function updateCartCount() { 
@@ -413,7 +414,7 @@
             document.getElementById('bcCategory').innerText = currentProduct.category ? currentProduct.category.split(',')[0] : 'SHOP';
             document.getElementById('bcName').innerText = currentProduct.name;
             document.getElementById('pName').innerText = currentProduct.name;
-            
+
             let isHabis = (!currentProduct.stock || currentProduct.stock <= 0);
             let pHtml = currentProduct.originalPrice ? `<span class="p-strike">Rp ${currentProduct.originalPrice.toLocaleString('id-ID')}</span>Rp ${currentProduct.price.toLocaleString('id-ID')}` : `Rp ${currentProduct.price.toLocaleString('id-ID')}`;
             document.getElementById('pPriceHtml').innerHTML = pHtml;
@@ -460,7 +461,7 @@
 
             let imgArr = currentProduct.images || [currentProduct.image];
             document.getElementById('mainSlider').innerHTML = imgArr.map(img => `<img src="${img}" class="slider-img" style="${isHabis ? 'filter: grayscale(100%); opacity: 0.5;' : ''}">`).join('');
-            
+
             if(imgArr.length > 1) {
                 document.getElementById('sliderDots').innerHTML = imgArr.map((img, idx) => `<div class="s-dot ${idx===0?'active':''}" onclick="scrollToSlide(${idx})"></div>`).join('');
             }
@@ -534,18 +535,28 @@
             const cartItemId = productId + '-' + selectedColor + '-' + selectedSize;
             const existing = cart.find(c => c.cartItemId === cartItemId);
             const courierArr = normalizeCouriersValue(currentProduct.couriers);
-            
+
             if(existing) { 
                 if(existing.qty + inputQty > maxQ) return showToast("Melebihi batas stok!");
                 existing.qty += inputQty; 
-                existing.couriers = courierArr.length > 0 ? courierArr : existing.couriers;
-                existing.origin = currentProduct.origin || existing.origin;
-                existing.originId = currentProduct.originId || existing.originId;
+                existing.couriers = courierArr;
+                existing.origin = currentProduct.origin || '';
+                existing.originId = currentProduct.originId || '';
+                existing.weight = Number(currentProduct.weight) || existing.weight || 500;
             } else { 
                 let dName = selectedColor === 'Default' ? `${currentProduct.name} (${selectedSize})` : `${currentProduct.name} (${selectedColor} - ${selectedSize})`;
-                cart.push({ ...currentProduct, cartItemId: cartItemId, name: dName, qty: inputQty, color: selectedColor, origin: currentProduct.origin, originId: currentProduct.originId, couriers: courierArr.length > 0 ? courierArr : currentProduct.couriers }); 
+                cart.push({ 
+                    ...currentProduct, 
+                    cartItemId: cartItemId, 
+                    name: dName, 
+                    qty: inputQty, 
+                    color: selectedColor, 
+                    origin: currentProduct.origin || '', 
+                    originId: currentProduct.originId || '', 
+                    couriers: courierArr 
+                }); 
             }
-            
+
             localStorage.setItem('ganketiCart', JSON.stringify(cart)); 
             updateCartCount();
 
@@ -560,10 +571,10 @@
             db.ref('products').once('value').then(snap => {
                 let data = snap.val(); if(!data) return;
                 let allProducts = Object.keys(data).map(k => ({id:k, ...data[k]}));
-                
+
                 allProducts = allProducts.filter(p => p.id !== productId);
                 allProducts = allProducts.sort(() => 0.5 - Math.random()).slice(0, 4);
-                
+
                 let grid = document.getElementById('recommendationGrid');
                 if(allProducts.length === 0) {
                     grid.innerHTML = '<p style="color:#888; text-align:center; width:100%;">Tidak ada rekomendasi lainnya.</p>';
@@ -579,7 +590,7 @@
         }
 
         function closeModal() { document.getElementById('mainModal').style.display = 'none'; }
-        
+
         function hideAllAreas() { 
             ['cartArea', 'shippingArea', 'shippingOptionsArea', 'paymentArea', 'authArea', 'historyArea', 'logoutConfirmArea'].forEach(id => { 
                 if(document.getElementById(id)) document.getElementById(id).style.display = 'none'; 
@@ -689,11 +700,15 @@
         async function fetchBiteshipAreas(queryText) {
             const cleaned = String(queryText || '').trim();
             if(!cleaned) return [];
+            const cacheKey = cleaned.toLowerCase();
+            if(areaCache[cacheKey]) return areaCache[cacheKey];
+
             const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(cleaned)}&type=single`, {
                 headers: { 'Authorization': BITESHIP_KEY }
             });
             const data = await res.json();
             if(res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
+                areaCache[cacheKey] = data.areas;
                 return data.areas;
             }
             return [];
@@ -737,7 +752,7 @@
                 } catch(e) {
                     resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server Biteship.</div>';
                 }
-            }, 400);
+            }, 500);
         }
 
         function selectBiteshipDest(id, fullName, zip) {
@@ -786,11 +801,14 @@
         function clearAddressForm() { ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => document.getElementById(id).value = ''); }
 
         function getAdminCourierChoices(item) {
-            let list = normalizeCouriersValue(item && item.couriers);
-            if(list.length === 0 && currentProduct && currentProduct.couriers) {
-                list = normalizeCouriersValue(currentProduct.couriers);
+            if(item && Array.isArray(item.couriers) && item.couriers.length > 0) {
+                return normalizeCouriersValue(item.couriers);
             }
-            return list;
+            if(currentProduct && currentProduct.couriers) {
+                const fromProd = normalizeCouriersValue(currentProduct.couriers);
+                if(fromProd.length > 0) return fromProd;
+            }
+            return normalizeCouriersValue(item && item.couriers);
         }
 
         function normalizeServiceToken(str) {
@@ -819,11 +837,11 @@
             const apiServiceName = normalizeServiceToken(pricingItem.courier_service_name || '');
             const apiServiceCode = normalizeServiceToken(pricingItem.courier_service_code || '');
 
-            const courierMatched = (apiCourierName === wantedCourier) || (apiCourierCode === wantedCourier) || apiCourierName.includes(wantedCourier) || wantedCourier.includes(apiCourierName);
+            const courierMatched = (apiCourierName === wantedCourier) || (apiCourierCode === wantedCourier);
             if(!courierMatched) return false;
 
             if(!wantedService) return true;
-            return (apiServiceName === wantedService) || (apiServiceCode === wantedService) || apiServiceName.includes(wantedService) || apiServiceCode.includes(wantedService);
+            return (apiServiceName === wantedService) || (apiServiceCode === wantedService);
         }
 
         async function resolveBiteshipAreaId(rawAreaId, ...queries) {
@@ -845,6 +863,30 @@
             return null;
         }
 
+        async function refreshCartFromFirebase() {
+            const refreshed = await Promise.all(cart.map(async (item) => {
+                const baseId = item.id || (item.cartItemId ? String(item.cartItemId).split('-')[0] : null);
+                if(!baseId) return item;
+                try {
+                    const snap = await db.ref('products/' + baseId).once('value');
+                    const latest = snap.val();
+                    if(!latest) return item;
+                    return {
+                        ...item,
+                        price: Number(latest.price) || Number(item.price) || 0,
+                        weight: Number(latest.weight) || Number(item.weight) || 500,
+                        origin: latest.origin || item.origin || '',
+                        originId: latest.originId || item.originId || '',
+                        couriers: latest.couriers !== undefined ? latest.couriers : item.couriers
+                    };
+                } catch(e) {
+                    return item;
+                }
+            }));
+            cart = refreshed;
+            localStorage.setItem('ganketiCart', JSON.stringify(cart));
+        }
+
         async function calculateShipping() {
             const cEmail = document.getElementById('cEmail').value; const cName = document.getElementById('cName').value.trim(); const cPhone = document.getElementById('cPhone').value.trim(); 
             const cStreet = document.getElementById('cStreet').value.trim(); const cRT = document.getElementById('cRT').value.trim(); const cRW = document.getElementById('cRW').value.trim();
@@ -856,9 +898,11 @@
             if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat, kecamatan, dan kode pos!"); return; }
 
             hideAllAreas(); document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN"; document.getElementById('shippingOptionsArea').style.display = 'block';
-            document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung tarif resmi Biteship dari lokasi asal... ⏳</p>';
+            document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menyinkronkan data produk & tarif Biteship... ⏳</p>';
 
             try {
+                await refreshCartFromFirebase();
+
                 const resolvedDestId = await resolveBiteshipAreaId(
                     destId,
                     cZip,
@@ -877,7 +921,7 @@
                 document.getElementById('cDestId').value = destId;
 
                 const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
-                let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                let subTotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
 
                 if(document.getElementById('saveAddressCheck').checked) {
                     let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
@@ -888,18 +932,28 @@
                 pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: cart, subTotal: subTotal };
 
                 const adminCouriers = getAdminCourierChoices(cart[0]);
-                const effectiveCouriers = adminCouriers.length > 0 ? adminCouriers : ['JNE - REGULER', 'JNE - OKE', 'JNE - YES', 'JNE - JTR'];
+                if(!adminCouriers || adminCouriers.length === 0) {
+                    throw new Error("Kurir pengiriman produk belum diatur di admin.html.");
+                }
 
-                let courierCodes = effectiveCouriers.map(c => c.split(' - ')[0].toLowerCase().replace(/j\&t/g, 'jnt').replace(/[^a-z0-9]/g, '')).filter(Boolean);
+                let courierCodes = adminCouriers
+                    .map(c => c.split(' - ')[0].toLowerCase().replace(/j\&t/g, 'jnt').replace(/[^a-z0-9]/g, ''))
+                    .filter(Boolean);
                 let formatCouriers = [...new Set(courierCodes)].join(',');
 
-                const rawOrigin = (currentProduct && currentProduct.origin) || cart[0].origin || 'KOTA BANDUNG, JAWA BARAT';
-                const rawOriginId = (currentProduct && currentProduct.originId) || cart[0].originId || '';
+                const rawOrigin = cart[0].origin || (currentProduct && currentProduct.origin) || '';
+                const rawOriginId = cart[0].originId || (currentProduct && currentProduct.originId) || '';
                 const originId = await resolveBiteshipAreaId(rawOriginId, rawOrigin, rawOrigin.split(',')[0]);
-                if(!originId) throw new Error(`Lokasi asal produk (${rawOrigin}) tidak ditemukan di Biteship.`);
+                if(!originId) {
+                    throw new Error("Kota asal produk belum valid di Biteship. Pilih ulang dari dropdown di admin.html.");
+                }
 
-                let totalWeight = cart.reduce((sum, item) => sum + ((parseInt(item.weight) || 500) * item.qty), 0);
-                if(totalWeight < 1000) totalWeight = 1000;
+                const itemsPayload = cart.map(item => ({
+                    name: String(item.name || "Apparel").slice(0, 60),
+                    value: Math.max(1000, Number(item.price) || 1000),
+                    weight: Math.max(100, Number(item.weight) || 500),
+                    quantity: Math.max(1, Number(item.qty) || 1)
+                }));
 
                 const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
                     method: 'POST', headers: { 'Authorization': BITESHIP_KEY, 'Content-Type': 'application/json' },
@@ -907,29 +961,29 @@
                         origin_area_id: originId,
                         destination_area_id: destId,
                         couriers: formatCouriers,
-                        items: [{ name: "Apparel", value: subTotal, weight: totalWeight, quantity: 1 }]
+                        items: itemsPayload
                     })
                 });
 
                 const rateData = await rateRes.json();
-                if(!rateRes.ok || !rateData.success || !Array.isArray(rateData.pricing) || rateData.pricing.length === 0) {
+                if(!rateRes.ok || !rateData.success || !Array.isArray(rateData.pricing)) {
                     throw new Error(rateData.error || "Tarif Biteship tidak tersedia untuk rute ini.");
                 }
 
-                const filteredPricing = adminCouriers.length > 0
-                    ? rateData.pricing.filter(p => adminCouriers.some(ac => matchAdminCourierChoice(p, ac)))
-                    : rateData.pricing;
+                // Filter ketat hanya layanan yang dipilih admin; tidak fallback ke kurir lain
+                const filteredPricing = rateData.pricing.filter(p => adminCouriers.some(ac => matchAdminCourierChoice(p, ac)));
+                if(filteredPricing.length === 0) {
+                    throw new Error(`Kurir pilihan admin (${adminCouriers.join(', ')}) tidak mengembalikan tarif untuk rute atau berat ini.`);
+                }
 
-                const listToRender = filteredPricing.length > 0 ? filteredPricing : rateData.pricing;
-
-                let courierHtml = listToRender.map((p, idx) => {
+                let courierHtml = filteredPricing.map((p, idx) => {
                     let isChecked = idx === 0 ? 'checked' : '';
                     let duration = p.duration ? p.duration : '2-4 hari';
                     let displayTitle = `${String(p.courier_name).toUpperCase()} - ${String(p.courier_service_name).toUpperCase()}`;
-                    return `<label class="courier-card" onclick="updateShippingTotal(${p.price}, '${displayTitle.replace(/'/g, "\\'")}')">
+                    return `<label class="courier-card" onclick="updateShippingTotal(${Number(p.price) || 0}, '${displayTitle.replace(/'/g, "\\'")}')">
                         <div style="display:flex; align-items:center; gap:10px;"><input type="radio" name="courierOption" value="${displayTitle}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
                             <div><b style="color:white; font-size:13px; text-transform:uppercase;">${displayTitle}</b><br><span style="font-size:10px; color:#888;">Estimasi tiba ${duration}</span></div>
-                        </div><b style="color:var(--primary); font-size:13px;">Rp ${Number(p.price).toLocaleString('id-ID')}</b>
+                        </div><b style="color:var(--primary); font-size:13px;">Rp ${(Number(p.price) || 0).toLocaleString('id-ID')}</b>
                     </label>`;
                 }).join('');
                 document.getElementById('courierListContainer').innerHTML = courierHtml;
@@ -940,7 +994,7 @@
             } catch (e) {
                 document.getElementById('courierListContainer').innerHTML = `
                     <div style="background:rgba(239,68,68,0.1); border:1px solid #ef4444; color:#fca5a5; padding:15px; border-radius:8px; font-size:12px; text-align:center;">
-                        Gagal mengambil tarif ongkir Biteship: ${e.message}<br><br>
+                        ${e.message}<br><br>
                         <button type="button" onclick="goToShipping()" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">UBAH ALAMAT / KODE POS</button>
                     </div>`;
             }
@@ -987,14 +1041,14 @@
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ order_id: firebaseOrderId, amount: pendingOrderData.total, customer_name: pendingOrderData.customer.name, customer_email: pendingOrderData.customer.email || 'ganketi@gmail.com', items: pendingOrderData.items, shipping_cost: pendingOrderData.shippingCost, courier: pendingOrderData.courier })
                 });
-                
+
                 const midtransData = await res.json();
-                
+
                 if(midtransData.token) {
                     await newOrderRef.set({ invoice_no: invoiceNumber, date: orderDate, customer: pendingOrderData.customer, items: pendingOrderData.items, shippingCost: pendingOrderData.shippingCost, courier: pendingOrderData.courier, total: pendingOrderData.total, status: "UNPAID", payment_token: midtransData.token, timestamp: Date.now() });
-                    
+
                     cart = []; localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount();
-                    
+
                     window.snap.pay(midtransData.token, {
                         onSuccess: function(result){
                             db.ref('orders/' + firebaseOrderId).update({ status: 'PAID' });
@@ -1049,7 +1103,7 @@
 
                 const ordSnap = await db.ref('orders').orderByChild('customer/email').equalTo(currentUser.email).once('value');
                 let hasPurchased = false;
-                
+
                 if (ordSnap.exists()) {
                     const orders = ordSnap.val();
                     for (let key in orders) {
@@ -1089,11 +1143,11 @@
 
         function submitReview() {
             if(!currentUser) return showToast("Sesi login berakhir, silakan muat ulang halaman.");
-            
+
             let nama = document.getElementById('rName').value.trim();
             let teks = document.getElementById('rText').value.trim();
             if(!teks) return alert("Komentar ulasan tidak boleh kosong!");
-            
+
             const btnSub = document.getElementById('btnSubmitReview');
             btnSub.innerText = "MENGIRIM... ⏳";
             btnSub.disabled = true;
@@ -1121,11 +1175,11 @@
             db.ref('reviews/' + productId).on('value', snap => {
                 const data = snap.val(); const list = document.getElementById('reviewsList');
                 if(!data) return;
-                
+
                 let revs = Object.keys(data).map(k => data[k]).sort((a,b) => b.timestamp - a.timestamp);
                 let totalBintang = revs.reduce((sum, r) => sum + r.rating, 0);
                 let rataRata = (totalBintang / revs.length).toFixed(1);
-                
+
                 let starDisplay = '★'.repeat(Math.round(rataRata)) + '☆'.repeat(5 - Math.round(rataRata));
                 document.getElementById('topRatingSummary').innerHTML = `${starDisplay} <span>(${rataRata} / 5 dari ${revs.length} ulasan)</span>`;
 
@@ -1146,11 +1200,11 @@
             let shipCost = order.shippingCost || 0;
             let courierName = order.courier || '-';
             let subtotal = order.total - shipCost;
-            
+
             let statusLabel = order.status === 'PAID' ? 'LUNAS (DIPROSES)' : 
                               (order.status === 'SHIPPED' ? 'LUNAS (DIKIRIM)' : 
                               (order.status === 'UNPAID' ? 'BELUM LUNAS / TAGIHAN' : order.status));
-            
+
             let statusBgColor = order.status === 'UNPAID' ? '#ef4444' : '#000';
 
             let custName = order.customer && order.customer.name ? order.customer.name : '-';
@@ -1292,7 +1346,7 @@
 
                 let statusLabel = order.status; if(statusLabel === 'UNPAID') statusLabel = 'MENUNGGU PEMBAYARAN'; if(statusLabel === 'PAID') statusLabel = 'DIPROSES';
                 let actionButtons = '';
-                
+
                 if(order.status === 'UNPAID') {
                     actionButtons = `
                     <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px; border-top:1px dashed #333; padding-top:15px;">
@@ -1341,7 +1395,7 @@
         document.addEventListener('contextmenu', function(e) {
             e.preventDefault();
         });
-        
+
         document.addEventListener('copy', function(e) {
             e.preventDefault();
             showToast("Maaf, fitur Copy dinonaktifkan! 🔒", "warning");
