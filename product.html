@@ -260,7 +260,7 @@
                 <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px;">✅ Secure Checkout.</p>
 
                 <div id="savedAddressesContainer" style="display:none; margin-bottom: 20px;">
-                    <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan</h3>
+                    <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan Akun</h3>
                     <div id="savedAddressesList"></div>
                     <div style="text-align:right; margin-top:5px;">
                         <span style="font-size:11px; color:#3b82f6; cursor:pointer;" onclick="clearAddressForm()">+ Tambah Alamat Baru</span>
@@ -283,7 +283,7 @@
                 <div class="form-group"><label>Kode Pos *</label><input type="number" id="cZip" placeholder="Terisi otomatis / ketik kode pos..." style="background: #111; color: #fff;"></div>
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;"><input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini untuk pembelian selanjutnya</label>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;"><input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini ke akun yang sedang login</label>
                 </div>
 
                 <button class="btn-main" onclick="calculateShipping()" style="margin-top: 10px; background:#f59e0b; color:#000;">PILIH PENGIRIMAN ➔</button>
@@ -349,6 +349,8 @@
         const auth = firebase.auth();
         const db = firebase.database();
 
+        localStorage.removeItem('ganketiAddresses');
+
         let currentProduct = null;
         let cart = JSON.parse(localStorage.getItem('ganketiCart') || '[]');
         let checkoutItems = [];
@@ -357,7 +359,7 @@
         let selectedRating = 5;
         let currentUser = null;
 
-        let savedAddresses = JSON.parse(localStorage.getItem('ganketiAddresses') || '[]');
+        let savedAddresses = [];
         let pendingOrderData = null; 
         let selectedShippingCost = 0;
         let selectedCourierName = "";
@@ -374,6 +376,11 @@
 
         auth.onAuthStateChanged(user => {
             currentUser = user;
+            savedAddresses = [];
+            renderSavedAddresses();
+            if (!user) {
+                clearAddressForm();
+            }
         });
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -692,12 +699,44 @@
 
         function executeLogout() {
             auth.signOut().then(() => {
+                savedAddresses = [];
+                renderSavedAddresses();
+                clearAddressForm();
                 closeModal();
                 showToast("Signed out successfully.");
             });
         }
 
-        function goToShipping() { 
+        async function loadUserAddresses() {
+            if (!currentUser || !currentUser.uid) {
+                savedAddresses = [];
+                renderSavedAddresses();
+                return;
+            }
+            try {
+                const snap = await db.ref('users/' + currentUser.uid + '/addresses').once('value');
+                const data = snap.val();
+                savedAddresses = data
+                    ? Object.entries(data).map(([firebaseKey, adr]) => ({ ...adr, firebaseKey }))
+                    : [];
+            } catch (e) {
+                savedAddresses = [];
+            }
+            renderSavedAddresses();
+        }
+
+        async function saveAddressForCurrentUser(newAdr) {
+            if (!currentUser || !currentUser.uid) return;
+            const isDuplicate = savedAddresses.some(
+                a => a.street === newAdr.street && a.name === newAdr.name && String(a.zip) === String(newAdr.zip)
+            );
+            if (!isDuplicate) {
+                await db.ref('users/' + currentUser.uid + '/addresses').push(newAdr);
+                await loadUserAddresses();
+            }
+        }
+
+        async function goToShipping() { 
             const activeList = checkoutItems.length > 0 ? checkoutItems : cart;
             if(activeList.length === 0) { showToast("Keranjang kosong!"); return; }
             if(checkoutItems.length === 0) {
@@ -711,7 +750,7 @@
             }
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHIPPING INFO"; 
             document.getElementById('cEmail').value = currentUser.email;
-            renderSavedAddresses();
+            await loadUserAddresses();
             if(document.getElementById('cName').value === "") document.getElementById('cName').value = currentUser.displayName || '';
             document.getElementById('shippingArea').style.display = 'block'; 
             document.getElementById('mainModal').style.display = 'flex';
@@ -793,7 +832,7 @@
 
         function renderSavedAddresses() {
             const container = document.getElementById('savedAddressesContainer'); const list = document.getElementById('savedAddressesList');
-            if(savedAddresses.length > 0) {
+            if(currentUser && savedAddresses.length > 0) {
                 container.style.display = 'block';
                 list.innerHTML = savedAddresses.map((adr, index) => `
                     <div class="saved-address-card" onclick="useSavedAddress(${index})">
@@ -806,7 +845,17 @@
             } else { container.style.display = 'none'; }
         }
 
-        function deleteSavedAddress(event, index) { event.stopPropagation(); if(confirm("Hapus alamat ini?")) { savedAddresses.splice(index, 1); localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses)); renderSavedAddresses(); } }
+        async function deleteSavedAddress(event, index) {
+            event.stopPropagation();
+            if(!currentUser || !savedAddresses[index]) return;
+            if(confirm("Hapus alamat ini?")) {
+                const key = savedAddresses[index].firebaseKey;
+                if(key) {
+                    await db.ref('users/' + currentUser.uid + '/addresses/' + key).remove();
+                }
+                await loadUserAddresses();
+            }
+        }
 
         function useSavedAddress(index) {
             let adr = savedAddresses[index];
@@ -962,10 +1011,9 @@
                 const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
                 let subTotal = activeItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
 
-                if(document.getElementById('saveAddressCheck').checked) {
+                if(document.getElementById('saveAddressCheck').checked && currentUser && currentUser.uid) {
                     let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
-                    let isDuplicate = savedAddresses.some(a => a.street === newAdr.street && a.name === newAdr.name);
-                    if(!isDuplicate) { savedAddresses.push(newAdr); localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses)); }
+                    await saveAddressForCurrentUser(newAdr);
                 }
 
                 pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: activeItems, subTotal: subTotal };
