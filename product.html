@@ -227,7 +227,7 @@
             <div id="cartArea" style="display:none;">
                 <div id="cartItemsList"></div>
                 <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 20px 0; border-top: 1px solid var(--border); padding-top: 15px;"><span>Total</span><span id="cartTotalDisplay" style="color: var(--primary);">Rp 0</span></div>
-                <button class="btn-main" style="background:#f59e0b; color:#000;" onclick="goToShipping()">CHECKOUT ➔</button>
+                <button class="btn-main" style="background:#f59e0b; color:#000;" onclick="checkoutFromCart()">CHECKOUT ➔</button>
             </div>
 
             <div id="authArea" style="display:none;">
@@ -290,6 +290,8 @@
             </div>
 
             <div id="shippingOptionsArea" style="display:none;">
+                <p style="font-size: 12px; color: #aaa; margin-bottom: 10px; text-align:center;">Barang yang Dihitung</p>
+                <div id="shippingItemsSummary" style="background:#0a0a0a; border:1px solid #262626; border-radius:8px; padding:10px 12px; margin-bottom:15px;"></div>
                 <p style="font-size: 12px; color: #aaa; margin-bottom: 15px; text-align:center;">Pilih Jasa Pengiriman</p>
                 <div id="courierListContainer"></div>
                 <div style="margin-top:20px; padding-top:15px; border-top:1px solid #333;">
@@ -349,6 +351,8 @@
 
         let currentProduct = null;
         let cart = JSON.parse(localStorage.getItem('ganketiCart') || '[]');
+        let checkoutItems = [];
+        let checkoutSource = 'cart';
         let wishlist = JSON.parse(localStorage.getItem('ganketiWishlist') || '[]');
         let selectedRating = 5;
         let currentUser = null;
@@ -533,9 +537,28 @@
             if (inputQty > maxQ) return showToast(`Maksimal order/stok: ${maxQ}`);
 
             const cartItemId = productId + '-' + selectedColor + '-' + selectedSize;
-            const existing = cart.find(c => c.cartItemId === cartItemId);
             const courierArr = normalizeCouriersValue(currentProduct.couriers);
+            const dName = selectedColor === 'Default' ? `${currentProduct.name} (${selectedSize})` : `${currentProduct.name} (${selectedColor} - ${selectedSize})`;
 
+            const newItemPayload = {
+                ...currentProduct,
+                cartItemId: cartItemId,
+                name: dName,
+                qty: inputQty,
+                color: selectedColor,
+                origin: currentProduct.origin || '',
+                originId: currentProduct.originId || '',
+                couriers: courierArr
+            };
+
+            if (isBuyNow) {
+                checkoutSource = 'buy_now';
+                checkoutItems = [newItemPayload];
+                goToShipping();
+                return;
+            }
+
+            const existing = cart.find(c => c.cartItemId === cartItemId);
             if(existing) { 
                 if(existing.qty + inputQty > maxQ) return showToast("Melebihi batas stok!");
                 existing.qty += inputQty; 
@@ -544,27 +567,19 @@
                 existing.originId = currentProduct.originId || '';
                 existing.weight = Number(currentProduct.weight) || existing.weight || 500;
             } else { 
-                let dName = selectedColor === 'Default' ? `${currentProduct.name} (${selectedSize})` : `${currentProduct.name} (${selectedColor} - ${selectedSize})`;
-                cart.push({ 
-                    ...currentProduct, 
-                    cartItemId: cartItemId, 
-                    name: dName, 
-                    qty: inputQty, 
-                    color: selectedColor, 
-                    origin: currentProduct.origin || '', 
-                    originId: currentProduct.originId || '', 
-                    couriers: courierArr 
-                }); 
+                cart.push(newItemPayload); 
             }
 
             localStorage.setItem('ganketiCart', JSON.stringify(cart)); 
             updateCartCount();
+            showToast("Berhasil ditambahkan ke Keranjang! 🛒");
+        }
 
-            if(isBuyNow) {
-                goToShipping(); 
-            } else {
-                showToast("Berhasil ditambahkan ke Keranjang! 🛒");
-            }
+        function checkoutFromCart() {
+            if(cart.length === 0) { showToast("Keranjang kosong!"); return; }
+            checkoutSource = 'cart';
+            checkoutItems = cart.map(item => ({ ...item }));
+            goToShipping();
         }
 
         function loadRecommendations() {
@@ -683,7 +698,12 @@
         }
 
         function goToShipping() { 
-            if(cart.length === 0) { showToast("Keranjang kosong!"); return; }
+            const activeList = checkoutItems.length > 0 ? checkoutItems : cart;
+            if(activeList.length === 0) { showToast("Keranjang kosong!"); return; }
+            if(checkoutItems.length === 0) {
+                checkoutSource = 'cart';
+                checkoutItems = activeList.map(item => ({ ...item }));
+            }
             if(!currentUser) { 
                 isCheckoutPending = true;
                 showToast("Silakan Login atau Daftar dulu untuk Checkout!"); 
@@ -863,8 +883,8 @@
             return null;
         }
 
-        async function refreshCartFromFirebase() {
-            const refreshed = await Promise.all(cart.map(async (item) => {
+        async function refreshItemsFromFirebase(itemsList) {
+            return Promise.all(itemsList.map(async (item) => {
                 const baseId = item.id || (item.cartItemId ? String(item.cartItemId).split('-')[0] : null);
                 if(!baseId) return item;
                 try {
@@ -883,8 +903,22 @@
                     return item;
                 }
             }));
-            cart = refreshed;
-            localStorage.setItem('ganketiCart', JSON.stringify(cart));
+        }
+
+        function renderShippingItemsSummary(items) {
+            const el = document.getElementById('shippingItemsSummary');
+            if(!el) return;
+            el.innerHTML = items.map(item => {
+                const qty = Math.max(1, Number(item.qty) || 1);
+                const price = Number(item.price) || 0;
+                return `<div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; padding:7px 0; border-bottom:1px dashed #222;">
+                    <div style="padding-right:10px;">
+                        <b style="color:#fff; display:block;">${item.name || 'Produk'}</b>
+                        <span style="color:#888; font-size:11px;">${qty} x Rp ${price.toLocaleString('id-ID')}</span>
+                    </div>
+                    <b style="color:#4ade80; white-space:nowrap;">Rp ${(qty * price).toLocaleString('id-ID')}</b>
+                </div>`;
+            }).join('');
         }
 
         async function calculateShipping() {
@@ -897,11 +931,16 @@
 
             if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat, kecamatan, dan kode pos!"); return; }
 
+            const baseItems = checkoutItems.length > 0 ? checkoutItems : cart;
+            renderShippingItemsSummary(baseItems);
+
             hideAllAreas(); document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN"; document.getElementById('shippingOptionsArea').style.display = 'block';
             document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menyinkronkan data produk & tarif Biteship... ⏳</p>';
 
             try {
-                await refreshCartFromFirebase();
+                const activeItems = await refreshItemsFromFirebase(baseItems);
+                checkoutItems = activeItems;
+                renderShippingItemsSummary(activeItems);
 
                 const resolvedDestId = await resolveBiteshipAreaId(
                     destId,
@@ -921,7 +960,7 @@
                 document.getElementById('cDestId').value = destId;
 
                 const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
-                let subTotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+                let subTotal = activeItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
 
                 if(document.getElementById('saveAddressCheck').checked) {
                     let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
@@ -929,9 +968,9 @@
                     if(!isDuplicate) { savedAddresses.push(newAdr); localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses)); }
                 }
 
-                pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: cart, subTotal: subTotal };
+                pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: activeItems, subTotal: subTotal };
 
-                const adminCouriers = getAdminCourierChoices(cart[0]);
+                const adminCouriers = getAdminCourierChoices(activeItems[0]);
                 if(!adminCouriers || adminCouriers.length === 0) {
                     throw new Error("Kurir pengiriman produk belum diatur di admin.html.");
                 }
@@ -941,14 +980,14 @@
                     .filter(Boolean);
                 let formatCouriers = [...new Set(courierCodes)].join(',');
 
-                const rawOrigin = cart[0].origin || (currentProduct && currentProduct.origin) || '';
-                const rawOriginId = cart[0].originId || (currentProduct && currentProduct.originId) || '';
+                const rawOrigin = activeItems[0].origin || (currentProduct && currentProduct.origin) || '';
+                const rawOriginId = activeItems[0].originId || (currentProduct && currentProduct.originId) || '';
                 const originId = await resolveBiteshipAreaId(rawOriginId, rawOrigin, rawOrigin.split(',')[0]);
                 if(!originId) {
                     throw new Error("Kota asal produk belum valid di Biteship. Pilih ulang dari dropdown di admin.html.");
                 }
 
-                const itemsPayload = cart.map(item => ({
+                const itemsPayload = activeItems.map(item => ({
                     name: String(item.name || "Apparel").slice(0, 60),
                     value: Math.max(1000, Number(item.price) || 1000),
                     weight: Math.max(100, Number(item.weight) || 500),
@@ -1024,7 +1063,7 @@
             if(!pendingOrderData.shippingCost) return alert("Pilih jasa pengiriman dulu!");
             hideAllAreas(); document.getElementById('modalTitle').innerText = "RINCIAN TAGIHAN";
 
-            let itemsHtml = pendingOrderData.items.map(i => `<div style="display:flex; justify-content:space-between; font-size:12px; border-bottom:1px dashed #333; padding:8px 0;"><div style="flex:1;"><b>${i.name}</b><br><span style="color:#888;">${i.qty} x Rp ${i.price.toLocaleString('id-ID')}</span></div><div style="font-weight:bold; color:white;">Rp ${(i.price * i.qty).toLocaleString('id-ID')}</div></div>`).join('');
+            let itemsHtml = pendingOrderData.items.map(i => `<div style="display:flex; justify-content:space-between; font-size:12px; border-bottom:1px dashed #333; padding:8px 0;"><div style="flex:1;"><b>${i.name}</b><br><span style="color:#888;">${i.qty} x Rp ${i.price.toLocaleString('id-ID')}</span></div><div style="font-weight:bold; color:white;">Rp ${(i.qty * i.price).toLocaleString('id-ID')}</div></div>`).join('');
 
             document.getElementById('paymentArea').innerHTML = `
                 <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px; text-align:center;">🔒 Secured by Midtrans</p>
@@ -1059,7 +1098,12 @@
                 if(midtransData.token) {
                     await newOrderRef.set({ invoice_no: invoiceNumber, date: orderDate, customer: pendingOrderData.customer, items: pendingOrderData.items, shippingCost: pendingOrderData.shippingCost, courier: pendingOrderData.courier, total: pendingOrderData.total, status: "UNPAID", payment_token: midtransData.token, timestamp: Date.now() });
 
-                    cart = []; localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount();
+                    if (checkoutSource === 'cart') {
+                        cart = [];
+                        localStorage.setItem('ganketiCart', JSON.stringify(cart));
+                        updateCartCount();
+                    }
+                    checkoutItems = [];
 
                     window.snap.pay(midtransData.token, {
                         onSuccess: function(result){
