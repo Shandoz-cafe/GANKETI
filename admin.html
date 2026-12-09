@@ -206,6 +206,21 @@
             </div>
 
             <div id="tabUpload">
+                <div class="form-group" id="shopeeImportBox" style="background:#0d0d0d; border:1px solid #2b2b2b; padding:12px; border-radius:8px; margin-bottom:16px;">
+                    <label for="shopeeImportUrl">Import Otomatis dari Link Shopee (AI)</label>
+                    <div style="display:flex; gap:8px; margin-top:6px;">
+                        <input type="url" id="shopeeImportUrl" placeholder="Tempel link produk Shopee di sini...">
+                        <button type="button" onclick="importFromShopeeLink()" id="btnImportShopee" style="padding:0 14px; border-radius:8px; border:none; background:#f59e0b; color:#000; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap;">
+                            AMBIL DATA
+                        </button>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:#bbb; text-transform:none; font-weight:500; cursor:pointer;">
+                        <input type="checkbox" id="importShopeeImagesOpt" checked style="width:auto;">
+                        Ambil info foto produk dari link (opsional; upload file foto tetap manual)
+                    </label>
+                    <small id="shopeeImportStatus" style="display:block; margin-top:6px; color:#888; font-size:11px;"></small>
+                </div>
+
                 <div class="form-group"><label>Nama Produk</label><input type="text" id="pName"></div>
                 
                 <div style="display: flex; gap: 10px;">
@@ -448,6 +463,124 @@
         let currentFinFilter = 'hari'; let customFinDate = ''; let finChart = null;
         let currentCategoriesData = []; let currentEditCatId = null;
         let currentFeaturedCatsData = {}; let currentEditFcId = null;
+
+        function parseSlugTitleFromUrl(rawUrl) {
+            try {
+                const u = new URL(rawUrl);
+                const parts = u.pathname.split('/').filter(Boolean);
+                const slugPart = parts.find(p => !p.startsWith('product.') && p !== 'op' && p !== 'universal-link');
+                if (!slugPart) return '';
+                const cleaned = slugPart
+                    .replace(/-i\.\d+\.\d+.*$/i, '')
+                    .replace(/[-_]+/g, ' ')
+                    .trim();
+                return cleaned.replace(/\b\w/g, c => c.toUpperCase());
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getAvailableCategoriesForAi() {
+            return Array.from(document.querySelectorAll('.pCatCb'))
+                .map(cb => (cb.value || '').trim())
+                .filter(Boolean);
+        }
+
+        async function importFromShopeeLink() {
+            const inputEl = document.getElementById('shopeeImportUrl');
+            const statusEl = document.getElementById('shopeeImportStatus');
+            const btnEl = document.getElementById('btnImportShopee');
+            const includeImages = document.getElementById('importShopeeImagesOpt')?.checked ?? true;
+
+            const nameEl = document.getElementById('pName');
+            const priceEl = document.getElementById('pPrice');
+            const origPriceEl = document.getElementById('pOriginalPrice');
+            const descEl = document.getElementById('pDesc');
+            const linkEl = document.getElementById('pLink');
+
+            const url = (inputEl?.value || '').trim();
+            if (!url) {
+                if (statusEl) {
+                    statusEl.textContent = 'Tempelkan link produk Shopee terlebih dahulu.';
+                    statusEl.style.color = '#ef4444';
+                }
+                return;
+            }
+
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'MEMPROSES...';
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Mengambil dan merapikan data dengan AI...';
+                statusEl.style.color = '#aaa';
+            }
+
+            if (linkEl && !linkEl.value.trim()) {
+                linkEl.value = url;
+            }
+
+            let filledFromApi = false;
+
+            try {
+                const res = await fetch('https://ganketi-kasir.vercel.app/api/import-shopee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url,
+                        includeImages,
+                        categories: getAvailableCategoriesForAi()
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && data.product) {
+                        const p = data.product;
+                        if (p.name && nameEl) nameEl.value = p.name;
+                        if (p.price && priceEl) priceEl.value = Number(p.price) || '';
+                        if (p.originalPrice && origPriceEl) origPriceEl.value = Number(p.originalPrice) || '';
+                        if (p.description && descEl) descEl.value = p.description;
+
+                        if (p.category) {
+                            const catCb = Array.from(document.querySelectorAll('.pCatCb')).find(
+                                cb => String(cb.value || '').trim().toLowerCase() === String(p.category).trim().toLowerCase()
+                            );
+                            if (catCb) catCb.checked = true;
+                        }
+
+                        let imgNote = '';
+                        if (includeImages && Array.isArray(p.images) && p.images.length > 0) {
+                            imgNote = ` Referensi foto: ${p.images.join(', ')}`;
+                        }
+
+                        filledFromApi = true;
+                        if (statusEl) {
+                            statusEl.textContent = 'Data produk berhasil diisi AI. Silakan cek kembali dan upload file foto bila perlu.' + imgNote;
+                            statusEl.style.color = '#4ade80';
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memanggil endpoint import-shopee:', err);
+            }
+
+            if (!filledFromApi) {
+                const guessedName = parseSlugTitleFromUrl(url);
+                if (guessedName && nameEl && !nameEl.value.trim()) {
+                    nameEl.value = guessedName;
+                }
+                if (statusEl) {
+                    statusEl.textContent = 'Endpoint AI belum merespons/dibatasi. Nama dari link (jika ada) sudah diisi—lengkapi data lain secara manual.';
+                    statusEl.style.color = '#f59e0b';
+                }
+            }
+
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.textContent = 'AMBIL DATA';
+            }
+        }
 
         function compressImage(file, maxWidth = 1000, quality = 0.8) {
             return new Promise((resolve) => {
@@ -726,7 +859,8 @@
                 await newProductRef.set(data);
                 
                 document.getElementById('statusMessage').innerHTML = "<span style='color:#4ade80;'>✅ Upload Produk & Size Guide Sukses! ⚡</span>"; 
-                ['pName','pDesc','pSizes','pColors','pMinOrder','pMaxOrder','pOrigin','pOriginId','pCourierSearch','pCost','pPrice','pStock','pOriginalPrice','pLink','pImages','pSizeText','pSizeImg'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value=''; }); 
+                ['pName','pDesc','pSizes','pColors','pMinOrder','pMaxOrder','pOrigin','pOriginId','pCourierSearch','pCost','pPrice','pStock','pOriginalPrice','pLink','pImages','pSizeText','pSizeImg','shopeeImportUrl'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value=''; }); 
+                const importStatusEl = document.getElementById('shopeeImportStatus'); if(importStatusEl) importStatusEl.textContent = '';
                 document.querySelectorAll('.pCatCb, .pCourierCb').forEach(cb => cb.checked = false); 
                 renderBiteshipCourierOptions('p', '', []);
                 setTimeout(() => { document.getElementById('statusMessage').innerHTML = ""; }, 3000);
