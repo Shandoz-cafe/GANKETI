@@ -30,6 +30,12 @@
         .biteship-item { padding: 12px 10px; border-bottom: 1px solid #333; font-size: 12px; cursor: pointer; color: #ccc; line-height: 1.4; }
         .biteship-item:hover { background: #3b82f6; color: white; font-weight: bold; }
 
+        .order-subtabs { display: flex; gap: 10px; margin-bottom: 14px; }
+        .order-subtab-btn { flex: 1; padding: 11px 14px; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; border: 1px solid #333; background: #1a1a1a; color: #bbb; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .order-subtab-btn.active-paid { background: #ffffff; color: #000000; border-color: #ffffff; }
+        .order-subtab-btn.active-unpaid { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+        .order-count-pill { background: rgba(0,0,0,0.18); padding: 1px 8px; border-radius: 999px; font-size: 11px; }
+
         .order-card { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 20px; margin-bottom: 20px; font-size: 13px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);}
         .order-header { display: flex; justify-content: space-between; border-bottom: 1px dashed #444; padding-bottom: 12px; margin-bottom: 15px; align-items: flex-start;}
         .badge-status { padding: 6px 12px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;}
@@ -345,6 +351,15 @@
             </div>
 
             <div id="tabOrders" style="display:none;">
+                <div class="order-subtabs">
+                    <button type="button" id="btnOrderTabPaid" class="order-subtab-btn active-paid" onclick="switchOrderPaymentMode('PAID')">
+                        ✅ Pesanan Lunas <span class="order-count-pill" id="countPaidOrders">0</span>
+                    </button>
+                    <button type="button" id="btnOrderTabUnpaid" class="order-subtab-btn" onclick="switchOrderPaymentMode('UNPAID')">
+                        ⏳ Pesanan Belum Lunas <span class="order-count-pill" id="countUnpaidOrders">0</span>
+                    </button>
+                </div>
+
                 <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
                     <input type="text" id="searchOrder" placeholder="🔍 Cari Invoice / Nama Pembeli..." style="flex: 1; min-width: 200px; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: white;" oninput="renderOrdersTab()">
                     <select id="filterOrderStatus" style="padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: white;" onchange="renderOrdersTab()">
@@ -460,6 +475,7 @@
 
         let adminProductsData = {}; let currentEditId = null;
         let allOrdersData = []; let allExpensesData = [];
+        let activeOrderPaymentMode = 'PAID'; // 'PAID' atau 'UNPAID'
         let currentFinFilter = 'hari'; let customFinDate = ''; let finChart = null;
         let currentCategoriesData = []; let currentEditCatId = null;
         let currentFeaturedCatsData = {}; let currentEditFcId = null;
@@ -608,6 +624,7 @@
             });
             if(tabName === 'finance') { setFinanceFilter('hari'); }
             if(tabName === 'manage') renderManageProducts();
+            if(tabName === 'orders') renderOrdersTab();
         }
 
         auth.onAuthStateChanged(user => {
@@ -983,26 +1000,117 @@
         
         db.ref('ui_banners').on('value', snap => { const data = snap.val(); const list = document.getElementById('bannerList'); if(!data) return list.innerHTML = '<p style="color:#888; font-size:11px;">Belum ada banner.</p>'; list.innerHTML = Object.keys(data).map(key => `<div class="list-item-admin"><img src="${data[key].image}" style="height:40px; border-radius:4px;"> <button onclick="if(confirm('Hapus banner ini?')) db.ref('ui_banners/${key}').remove()" style="background:none; border:1px solid #ef4444; color:#ef4444; cursor:pointer; padding:5px; border-radius:4px;">Hapus</button></div>`).join(''); });
 
-        function fetchDataSuper() { db.ref('orders').on('value', snap => { allOrdersData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; renderOrdersTab(); loadFinanceReport(); }); db.ref('expenses').on('value', snap => { allExpensesData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; loadFinanceReport(); }); }
+        function fetchDataSuper() {
+            db.ref('orders').on('value', snap => {
+                allOrdersData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : [];
+                updateOrderTabCounts();
+                renderOrdersTab();
+                loadFinanceReport();
+            });
+            db.ref('expenses').on('value', snap => {
+                allExpensesData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : [];
+                loadFinanceReport();
+            });
+        }
+
+        function updateOrderTabCounts() {
+            const paidCount = allOrdersData.filter(o => o.status === 'PAID' || o.status === 'SHIPPED').length;
+            const unpaidCount = allOrdersData.filter(o => o.status === 'UNPAID').length;
+            const paidBadge = document.getElementById('countPaidOrders');
+            const unpaidBadge = document.getElementById('countUnpaidOrders');
+            if (paidBadge) paidBadge.innerText = paidCount;
+            if (unpaidBadge) unpaidBadge.innerText = unpaidCount;
+        }
+
+        function switchOrderPaymentMode(mode) {
+            activeOrderPaymentMode = mode;
+            const btnPaid = document.getElementById('btnOrderTabPaid');
+            const btnUnpaid = document.getElementById('btnOrderTabUnpaid');
+            const statusSelect = document.getElementById('filterOrderStatus');
+
+            if (btnPaid && btnUnpaid) {
+                btnPaid.className = mode === 'PAID' ? 'order-subtab-btn active-paid' : 'order-subtab-btn';
+                btnUnpaid.className = mode === 'UNPAID' ? 'order-subtab-btn active-unpaid' : 'order-subtab-btn';
+            }
+
+            if (statusSelect) {
+                if (mode === 'UNPAID') {
+                    statusSelect.value = 'ALL';
+                    statusSelect.style.display = 'none';
+                } else {
+                    statusSelect.style.display = '';
+                }
+            }
+
+            renderOrdersTab();
+        }
 
         function updateStatus(orderId, nextStatus) {
-            db.ref('orders/' + orderId).update({ status: nextStatus }).then(() => {
+            const payload = { status: nextStatus };
+            if (nextStatus === 'PAID') payload.paid_at = Date.now();
+            db.ref('orders/' + orderId).update(payload).then(() => {
                 alert('Status pesanan diperbarui ke ' + nextStatus);
             });
         }
 
+        function cancelUnpaidOrder(orderId) {
+            if (confirm('Batalkan pesanan belum lunas ini?')) {
+                db.ref('orders/' + orderId).update({ status: 'CANCELED' }).then(() => {
+                    alert('Pesanan berhasil dibatalkan.');
+                });
+            }
+        }
+
         function renderOrdersTab() {
-            const list = document.getElementById('ordersList'); if(allOrdersData.length === 0) return list.innerHTML = '<p style="color:#aaa; text-align:center;">Belum ada pesanan.</p>';
-            const searchQuery = (document.getElementById('searchOrder') ? document.getElementById('searchOrder').value.toLowerCase() : ''); const statusFilter = (document.getElementById('filterOrderStatus') ? document.getElementById('filterOrderStatus').value : 'ALL');
-            let validPaidOrders = allOrdersData.filter(o => o.status === 'PAID' || o.status === 'SHIPPED');
-            let filteredOrders = validPaidOrders.filter(o => { let matchStatus = (statusFilter === 'ALL') || (o.status === statusFilter); let matchSearch = true; if(searchQuery) { let inv = (o.invoice_no || '').toLowerCase(); let custName = (o.customer && o.customer.name ? o.customer.name : '').toLowerCase(); matchSearch = inv.includes(searchQuery) || custName.includes(searchQuery); } return matchStatus && matchSearch; });
-            if(filteredOrders.length === 0) { return list.innerHTML = '<p style="color:#aaa; text-align:center; padding-top:20px;">Pesanan Lunas tidak ditemukan.</p>'; }
-            list.innerHTML = filteredOrders.sort((a,b)=>b.timestamp-a.timestamp).map(o => {
-                let itemsArray = o.items || [];
-                let itemsHtml = itemsArray.map(i => { let imgUrl = i.images ? i.images[0] : (i.image ? i.image : 'https://via.placeholder.com/45'); let supplierLinkHtml = i.link ? `<a href="${i.link}" target="_blank" style="display:inline-block; margin-top:3px; font-size:9px; background:#4ade80; color:black; padding:3px 6px; border-radius:4px; text-decoration:none; font-weight:bold;">🛒 Checkout di Supplier</a>` : ''; let kurirInfo = i.origin ? `<br><span style="color:#f59e0b; font-size:10px;">(Asal: ${i.origin})</span>` : ''; let price = i.price || 0; let qty = i.qty || 1; return `<div class="item-row"><img src="${imgUrl}" class="item-img"><div style="flex:1;"><div style="font-size:12px; font-weight:bold; color:#fff;">${i.name || 'Produk'} ${kurirInfo}</div><div style="font-size:10px; color:#888;">${qty}x @ Rp ${price.toLocaleString('id-ID')} <br> ${supplierLinkHtml}</div></div><div style="font-size:12px; font-weight:bold; color:#4ade80;">Rp ${(price * qty).toLocaleString('id-ID')}</div></div>`; }).join('');
-                let shipCost = o.shippingCost || 0; let ongkirHtml = shipCost ? `<div style="display:flex; justify-content:space-between; padding:8px 12px; background:#111; border-top:1px dashed #333; align-items:center;"><span style="font-size:11px; color:#888;">Ongkos Kirim (${o.courier || '-'})</span><b style="color:#fff; font-size:13px;">Rp ${shipCost.toLocaleString('id-ID')}</b></div>` : '';
-                let custName = o.customer && o.customer.name ? o.customer.name : 'Data Kosong/Test'; let custPhone = o.customer && o.customer.phone ? o.customer.phone : '-'; let custEmail = o.customer && o.customer.email ? o.customer.email : '-'; let custAddress = o.customer && o.customer.address ? o.customer.address : '-'; let totalStr = (o.total || 0).toLocaleString('id-ID');
-                return `<div class="order-card"><div class="order-header"><div><span style="color:#3b82f6; font-size:14px;">${o.invoice_no || 'INV-XXX'}</span><br><span style="font-size:10px; color:#888; font-weight:normal;">📅 ${o.date || '-'}</span></div><div><span class="badge-status status-${o.status || 'UNPAID'}">${o.status || 'UNPAID'}</span></div></div><div style="margin-bottom:15px; color:#ccc; font-size:12px; line-height:1.6;"><b style="color:white;">Penerima:</b> ${custName} (WA: ${custPhone})<br><b style="color:white;">Email:</b> ${custEmail}<br><b style="color:white;">Alamat:</b> ${custAddress}</div><div style="background:#0a0a0a; border-radius:8px; border: 1px solid #222; overflow:hidden; margin-bottom:15px;"><div style="background:#111; padding:8px 12px; font-size:10px; color:#888; text-transform:uppercase; border-bottom:1px solid #222;">Rincian Produk</div>${itemsHtml}${ongkirHtml}<div style="display:flex; justify-content:space-between; padding:12px; background:#111; border-top:1px dashed #333; align-items:center;"><span style="font-size:11px; color:#888;">Grand Total</span><b style="color:#4ade80; font-size:15px;">Rp ${totalStr}</b></div></div><div style="text-align:right; display:flex; justify-content:flex-end; align-items:center; gap:10px;">${o.status === 'UNPAID' ? `<button class="btn-status" style="background:#f59e0b; border:none; color:black;" onclick="updateStatus('${o.id}', 'PAID')">✅ LUNAS (Lanjut Kemas)</button>` : ''} ${o.status === 'PAID' ? `<input type="text" id="resi-${o.id}" placeholder="Input Nomor Resi..." style="padding:8px; font-size:11px; border-radius:6px; border:1px solid #444; background:#111; color:white; width:160px;"><button class="btn-status" style="background:#4ade80; border:none; color:black; padding:9px 15px;" onclick="kirimPesanan('${o.id}')">📦 KIRIM</button>` : ''}${o.status === 'SHIPPED' ? `<div style="color:#4ade80; font-size:12px; font-weight:bold;">No. Resi: <span style="color:white;">${o.resi || '-'}</span></div>` : ''}</div></div>`;
+            const list = document.getElementById('ordersList');
+            if (!list) return;
+            if (allOrdersData.length === 0) return list.innerHTML = '<p style="color:#aaa; text-align:center;">Belum ada pesanan.</p>';
+
+            const searchQuery = (document.getElementById('searchOrder') ? document.getElementById('searchOrder').value.toLowerCase() : '');
+            const statusFilter = (document.getElementById('filterOrderStatus') ? document.getElementById('filterOrderStatus').value : 'ALL');
+
+            let baseOrders = activeOrderPaymentMode === 'UNPAID'
+                ? allOrdersData.filter(o => o.status === 'UNPAID')
+                : allOrdersData.filter(o => o.status === 'PAID' || o.status === 'SHIPPED');
+
+            let filteredOrders = baseOrders.filter(o => {
+                let matchStatus = activeOrderPaymentMode === 'UNPAID' ? true : ((statusFilter === 'ALL') || (o.status === statusFilter));
+                let matchSearch = true;
+                if (searchQuery) {
+                    let inv = (o.invoice_no || '').toLowerCase();
+                    let custName = (o.customer && o.customer.name ? o.customer.name : '').toLowerCase();
+                    matchSearch = inv.includes(searchQuery) || custName.includes(searchQuery);
+                }
+                return matchStatus && matchSearch;
+            });
+
+            if (filteredOrders.length === 0) {
+                const emptyText = activeOrderPaymentMode === 'UNPAID'
+                    ? 'Tidak ada Pesanan Belum Lunas.'
+                    : 'Pesanan Lunas tidak ditemukan.';
+                return list.innerHTML = `<p style="color:#aaa; text-align:center; padding-top:20px;">${emptyText}</p>`;
+            }
+
+            list.innerHTML = filteredOrders.sort((a,b)=>(b.timestamp || 0)-(a.timestamp || 0)).map(o => {
+                let itemsArray = Array.isArray(o.items) ? o.items : [];
+                let itemsHtml = itemsArray.map(i => {
+                    let imgUrl = i.images ? i.images[0] : (i.image ? i.image : 'https://via.placeholder.com/45');
+                    let supplierLinkHtml = i.link ? `<a href="${i.link}" target="_blank" style="display:inline-block; margin-top:3px; font-size:9px; background:#4ade80; color:black; padding:3px 6px; border-radius:4px; text-decoration:none; font-weight:bold;">🛒 Checkout di Supplier</a>` : '';
+                    let kurirInfo = i.origin ? `<br><span style="color:#f59e0b; font-size:10px;">(Asal: ${i.origin})</span>` : '';
+                    let price = i.price || 0;
+                    let qty = i.qty || 1;
+                    return `<div class="item-row"><img src="${imgUrl}" class="item-img"><div style="flex:1;"><div style="font-size:12px; font-weight:bold; color:#fff;">${i.name || 'Produk'} ${kurirInfo}</div><div style="font-size:10px; color:#888;">${qty}x @ Rp ${price.toLocaleString('id-ID')} <br> ${supplierLinkHtml}</div></div><div style="font-size:12px; font-weight:bold; color:#4ade80;">Rp ${(price * qty).toLocaleString('id-ID')}</div></div>`;
+                }).join('');
+                let shipCost = o.shippingCost || 0;
+                let ongkirHtml = shipCost ? `<div style="display:flex; justify-content:space-between; padding:8px 12px; background:#111; border-top:1px dashed #333; align-items:center;"><span style="font-size:11px; color:#888;">Ongkos Kirim (${o.courier || '-'})</span><b style="color:#fff; font-size:13px;">Rp ${shipCost.toLocaleString('id-ID')}</b></div>` : '';
+                let custName = o.customer && o.customer.name ? o.customer.name : 'Data Kosong/Test';
+                let custPhone = o.customer && o.customer.phone ? o.customer.phone : '-';
+                let custEmail = o.customer && o.customer.email ? o.customer.email : '-';
+                let custAddress = o.customer && o.customer.address ? o.customer.address : '-';
+                let totalStr = (o.total || 0).toLocaleString('id-ID');
+                let statusBadgeText = o.status === 'UNPAID' ? 'BELUM LUNAS (UNPAID)' : (o.status || 'UNPAID');
+
+                return `<div class="order-card"><div class="order-header"><div><span style="color:#3b82f6; font-size:14px;">${o.invoice_no || 'INV-XXX'}</span><br><span style="font-size:10px; color:#888; font-weight:normal;">📅 ${o.date || '-'}</span></div><div><span class="badge-status status-${o.status || 'UNPAID'}">${statusBadgeText}</span></div></div><div style="margin-bottom:15px; color:#ccc; font-size:12px; line-height:1.6;"><b style="color:white;">Penerima:</b> ${custName} (WA: ${custPhone})<br><b style="color:white;">Email:</b> ${custEmail}<br><b style="color:white;">Alamat:</b> ${custAddress}</div><div style="background:#0a0a0a; border-radius:8px; border: 1px solid #222; overflow:hidden; margin-bottom:15px;"><div style="background:#111; padding:8px 12px; font-size:10px; color:#888; text-transform:uppercase; border-bottom:1px solid #222;">Rincian Produk</div>${itemsHtml}${ongkirHtml}<div style="display:flex; justify-content:space-between; padding:12px; background:#111; border-top:1px dashed #333; align-items:center;"><span style="font-size:11px; color:#888;">Grand Total</span><b style="color:#4ade80; font-size:15px;">Rp ${totalStr}</b></div></div><div style="text-align:right; display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap;">${o.status === 'UNPAID' ? `<button class="btn-status" style="background:transparent; border:1px solid #ef4444; color:#ef4444;" onclick="cancelUnpaidOrder('${o.id}')">❌ BATALKAN</button><button class="btn-status" style="background:#f59e0b; border:none; color:black;" onclick="updateStatus('${o.id}', 'PAID')">✅ LUNAS (Lanjut Kemas)</button>` : ''}${o.status === 'PAID' ? `<input type="text" id="resi-${o.id}" placeholder="Input Nomor Resi..." style="padding:8px; font-size:11px; border-radius:6px; border:1px solid #444; background:#111; color:white; width:160px;"><button class="btn-status" style="background:#4ade80; border:none; color:black; padding:9px 15px;" onclick="kirimPesanan('${o.id}')">📦 KIRIM</button>` : ''}${o.status === 'SHIPPED' ? `<div style="color:#4ade80; font-size:12px; font-weight:bold;">No. Resi: <span style="color:white;">${o.resi || '-'}</span></div>` : ''}</div></div>`;
             }).join('');
         }
 
@@ -1014,7 +1122,7 @@
         function loadFinanceReport() {
             const validOrders = allOrdersData.filter(o => matchDateLogic(o.timestamp) && (o.status === 'PAID' || o.status === 'SHIPPED')); const validExpenses = allExpensesData.filter(e => matchDateLogic(e.timestamp));
             let tOmzet = 0, tHPP = 0, tExpense = 0; let itemAnalytics = {}; let chartData = {}; let docSalesHTML = '';
-            validOrders.forEach(o => { tOmzet += o.total; let dStr = new Date(o.timestamp).toLocaleString('id-ID', {day:'2-digit', month:'short'}); let tStr = new Date(o.timestamp).toLocaleString('id-ID', {hour:'2-digit', minute:'2-digit'}); let key = (currentFinFilter === 'hari' || currentFinFilter === 'custom') ? tStr : dStr; chartData[key] = (chartData[key] || 0) + o.total; let hppOrder = 0; o.items.forEach(i => { let cost = i.cost || 0; hppOrder += (cost * i.qty); itemAnalytics[i.name] = itemAnalytics[i.name] || { qty:0, total:0 }; itemAnalytics[i.name].qty += i.qty; itemAnalytics[i.name].total += (i.price * i.qty); }); tHPP += hppOrder; docSalesHTML += `<tr><td>${dStr} ${tStr}</td><td><b>${o.invoice_no}</b></td><td style="text-align:center;">${o.items.length} Item</td><td style="text-align:right;">${hppOrder.toLocaleString('id-ID')}</td><td style="text-align:right; font-weight:bold;">${o.total.toLocaleString('id-ID')}</td></tr>`; });
+            validOrders.forEach(o => { tOmzet += o.total; let dStr = new Date(o.timestamp).toLocaleString('id-ID', {day:'2-digit', month:'short'}); let tStr = new Date(o.timestamp).toLocaleString('id-ID', {hour:'2-digit', minute:'2-digit'}); let key = (currentFinFilter === 'hari' || currentFinFilter === 'custom') ? tStr : dStr; chartData[key] = (chartData[key] || 0) + o.total; let hppOrder = 0; (o.items || []).forEach(i => { let cost = i.cost || 0; hppOrder += (cost * i.qty); itemAnalytics[i.name] = itemAnalytics[i.name] || { qty:0, total:0 }; itemAnalytics[i.name].qty += i.qty; itemAnalytics[i.name].total += (i.price * i.qty); }); tHPP += hppOrder; docSalesHTML += `<tr><td>${dStr} ${tStr}</td><td><b>${o.invoice_no}</b></td><td style="text-align:center;">${(o.items || []).length} Item</td><td style="text-align:right;">${hppOrder.toLocaleString('id-ID')}</td><td style="text-align:right; font-weight:bold;">${o.total.toLocaleString('id-ID')}</td></tr>`; });
             let expUIHtml = '', docExpHtml = ''; validExpenses.forEach(e => { tExpense += e.amount; let t = new Date(e.timestamp).toLocaleString('id-ID'); expUIHtml += `<tr><td>${e.desc}</td><td style="text-align:right; color:#ef4444;">Rp ${e.amount.toLocaleString('id-ID')}</td></tr>`; docExpHtml += `<tr><td>${t}</td><td>${e.desc}</td><td style="text-align:right;">Rp ${e.amount.toLocaleString('id-ID')}</td></tr>`; });
             let tMargin = tOmzet - tHPP; let tNet = tMargin - tExpense;
             document.getElementById('uiOmzet').innerText = `Rp ${tOmzet.toLocaleString('id-ID')}`; document.getElementById('uiMargin').innerText = `Rp ${tMargin.toLocaleString('id-ID')}`; document.getElementById('uiExpense').innerText = `Rp ${tExpense.toLocaleString('id-ID')}`; document.getElementById('uiNet').innerText = `Rp ${tNet.toLocaleString('id-ID')}`;
