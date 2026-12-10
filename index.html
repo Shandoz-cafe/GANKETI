@@ -1482,10 +1482,13 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        order_id: firebaseOrderId, 
+                        order_id: firebaseOrderId,
+                        invoice_no: invoiceNumber,
                         amount: pendingOrderData.total,
                         customer_name: pendingOrderData.customer.name,
                         customer_email: pendingOrderData.customer.email || 'ganketi@gmail.com',
+                        customer_phone: pendingOrderData.customer.phone || '',
+                        customer_address: pendingOrderData.customer.address || '',
                         items: pendingOrderData.items,
                         shipping_cost: pendingOrderData.shippingCost,
                         courier: pendingOrderData.courier
