@@ -481,7 +481,7 @@
                     .replace(/-i\.\d+\.\d+.*$/i, '')
                     .replace(/[-_]+/g, ' ')
                     .trim();
-                return cleaned.replace(/\b\w/g, c => c.toUpperCase());
+                return cleaned.replace(/ \w/g, c => c.toUpperCase());
             } catch (e) {
                 return '';
             }
@@ -500,6 +500,7 @@
             const includeImages = document.getElementById('importShopeeImagesOpt')?.checked ?? true;
 
             const nameEl = document.getElementById('pName');
+            const colorsEl = document.getElementById('pColors');
             const priceEl = document.getElementById('pPrice');
             const origPriceEl = document.getElementById('pOriginalPrice');
             const descEl = document.getElementById('pDesc');
@@ -545,6 +546,7 @@
                     if (data && data.success && data.product) {
                         const p = data.product;
                         if (p.name && nameEl) nameEl.value = p.name;
+                        if (p.colors && colorsEl && !colorsEl.value.trim()) colorsEl.value = p.colors;
                         if (p.price && priceEl) priceEl.value = Number(p.price) || '';
                         if (p.originalPrice && origPriceEl) origPriceEl.value = Number(p.originalPrice) || '';
                         if (p.description && descEl) descEl.value = p.description;
@@ -696,7 +698,7 @@
                 const fullText = [a.name, a.administrative_division_level_2_name, a.administrative_division_level_1_name]
                     .filter(Boolean)
                     .join(', ');
-                const safeName = fullText.replace(/'/g, "\\'");
+                const safeName = fullText.replace(/'/g, "\'");
                 return `<div class="biteship-item" onclick="selectBiteshipOrigin('${a.id}', '${safeName}', '${type}')">${fullText}</div>`;
             }).join('');
         }
