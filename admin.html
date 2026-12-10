@@ -625,6 +625,17 @@
         let allBiteshipCouriers = [];
         const adminOriginCache = {};
 
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#pOrigin') && !e.target.closest('#pOriginResults')) {
+                const pBox = document.getElementById('pOriginResults');
+                if (pBox) pBox.style.display = 'none';
+            }
+            if (!e.target.closest('#eOrigin') && !e.target.closest('#eOriginResults')) {
+                const eBox = document.getElementById('eOriginResults');
+                if (eBox) eBox.style.display = 'none';
+            }
+        });
+
         async function loadBiteshipCouriers() {
             const pContainer = document.getElementById('pCourierContainer'); const eContainer = document.getElementById('eCourierContainer');
             try {
@@ -973,6 +984,12 @@
         db.ref('ui_banners').on('value', snap => { const data = snap.val(); const list = document.getElementById('bannerList'); if(!data) return list.innerHTML = '<p style="color:#888; font-size:11px;">Belum ada banner.</p>'; list.innerHTML = Object.keys(data).map(key => `<div class="list-item-admin"><img src="${data[key].image}" style="height:40px; border-radius:4px;"> <button onclick="if(confirm('Hapus banner ini?')) db.ref('ui_banners/${key}').remove()" style="background:none; border:1px solid #ef4444; color:#ef4444; cursor:pointer; padding:5px; border-radius:4px;">Hapus</button></div>`).join(''); });
 
         function fetchDataSuper() { db.ref('orders').on('value', snap => { allOrdersData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; renderOrdersTab(); loadFinanceReport(); }); db.ref('expenses').on('value', snap => { allExpensesData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; loadFinanceReport(); }); }
+
+        function updateStatus(orderId, nextStatus) {
+            db.ref('orders/' + orderId).update({ status: nextStatus }).then(() => {
+                alert('Status pesanan diperbarui ke ' + nextStatus);
+            });
+        }
 
         function renderOrdersTab() {
             const list = document.getElementById('ordersList'); if(allOrdersData.length === 0) return list.innerHTML = '<p style="color:#aaa; text-align:center;">Belum ada pesanan.</p>';
