@@ -142,6 +142,8 @@
         
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px dashed var(--border); }
         .list-item:last-child { border-bottom: none; }
+        .cart-checkbox { width: 18px; height: 18px; accent-color: #f59e0b; cursor: pointer; flex-shrink: 0; }
+        .cart-select-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #181818; border: 1px solid #2b2b2b; border-radius: 8px; margin-bottom: 10px; font-size: 12px; }
         
         .invoice-card { background: #1a1a1a; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
         .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
@@ -390,7 +392,7 @@
             <div id="cartArea" style="display:none;">
                 <div id="cartItemsList"></div>
                 <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 20px 0; border-top: 1px solid var(--border); padding-top: 15px;"><span>Total</span><span id="cartTotalDisplay" style="color: var(--primary);">Rp 0</span></div>
-                <button class="btn-main" style="background:#f59e0b; color:#000;" onclick="goToShipping()">CHECKOUT ➔</button>
+                <button class="btn-main" id="btnCartCheckout" style="background:#f59e0b; color:#000;" onclick="goToShipping()">CHECKOUT ➔</button>
             </div>
 
             <div id="authArea" style="display:none;">
@@ -581,6 +583,20 @@
 
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
+        function normalizeCartList(items) {
+            return (Array.isArray(items) ? items : []).map((item, idx) => ({
+                ...item,
+                qty: Math.max(1, Number(item?.qty) || 1),
+                price: Number(item?.price) || 0,
+                _cartKey: item?._cartKey || `${item?.id || 'item'}-${idx}-${item?.size || ''}-${item?.color || ''}`,
+                selected: item?.selected !== false
+            }));
+        }
+
+        function getSelectedCartItems() {
+            return normalizeCartList(cart).filter(item => item.selected === true);
+        }
+
         function waitForAuthReady() {
             if (authInitialized) return Promise.resolve(auth.currentUser || currentUser);
             return Promise.race([
@@ -592,7 +608,7 @@
         function updateCartCount() {
             const countEl = document.getElementById('cartCount');
             if (countEl) {
-                countEl.innerText = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                countEl.innerText = normalizeCartList(cart).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             }
         }
 
@@ -605,6 +621,7 @@
         }
 
         function saveLocalUserData(user = currentUser) {
+            cart = normalizeCartList(cart);
             localStorage.setItem(getCartStorageKey(user), JSON.stringify(cart));
             if (user && user.uid) {
                 localStorage.setItem(getAddressStorageKey(user), JSON.stringify(savedAddresses));
@@ -613,6 +630,7 @@
         }
 
         async function persistCartToAccount() {
+            cart = normalizeCartList(cart);
             saveLocalUserData(currentUser);
             if (currentUser && currentUser.uid) {
                 try {
@@ -635,7 +653,7 @@
 
             const localCart = JSON.parse(localStorage.getItem(getCartStorageKey(user)) || '[]');
             const localAddr = JSON.parse(localStorage.getItem(getAddressStorageKey(user)) || '[]');
-            cart = Array.isArray(localCart) ? localCart : [];
+            cart = normalizeCartList(localCart);
             savedAddresses = Array.isArray(localAddr) ? localAddr : [];
             updateCartCount();
             renderSavedAddresses();
@@ -648,7 +666,8 @@
 
                 if (cartSnap.exists()) {
                     const fbCart = cartSnap.val();
-                    cart = Array.isArray(fbCart) ? fbCart : Object.values(fbCart || {});
+                    const rawList = Array.isArray(fbCart) ? fbCart : Object.values(fbCart || {});
+                    cart = normalizeCartList(rawList);
                 } else if (cart.length > 0) {
                     await db.ref(`users/${user.uid}/cart`).set(cart);
                 }
@@ -1049,23 +1068,65 @@
         function openPreview(id) {
         }
 
+        async function toggleCartItemCheck(cartKey) {
+            cart = normalizeCartList(cart).map(item =>
+                item._cartKey === cartKey ? { ...item, selected: !item.selected } : item
+            );
+            await persistCartToAccount();
+            openCart();
+        }
+
+        async function toggleSelectAllCart(isChecked) {
+            cart = normalizeCartList(cart).map(item => ({
+                ...item,
+                selected: Boolean(isChecked)
+            }));
+            await persistCartToAccount();
+            openCart();
+        }
+
         function openCart() {
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHOPPING CART";
             document.getElementById('cartArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
-            const list = document.getElementById('cartItemsList'); let total = 0;
-            if (cart.length === 0) { list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding: 40px 0; font-size:16px;">Your cart is empty.</p>`; } 
-            else {
-                list.innerHTML = cart.map((item, index) => {
-                    total += (item.price * item.qty);
-                    let imgUrl = item.images ? item.images[0] : (item.image ? item.image : 'https://via.placeholder.com/60');
-                    return `<div class="list-item" style="align-items:flex-start;">
-                        <img src="${imgUrl}" style="width:60px; height:60px; object-fit:cover; border-radius:6px; margin-right:15px; border:1px solid #333;">
-                        <div style="flex-grow:1; padding-right:10px;"><b style="color:white; font-size:13px; line-height:1.3; display:block; margin-bottom:5px;">${item.name}</b><span style="color:var(--text-dim); font-size:12px;">Qty: ${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</span></div>
-                        <div style="text-align:right;"><b style="color:var(--primary); font-size:14px; display:block; margin-bottom:5px;">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</b><span style="color:#ef4444; font-size:11px; cursor:pointer; font-weight:bold; background:rgba(239,68,68,0.1); padding:4px 8px; border-radius:4px;" onclick="removeItem(${index})">REMOVE</span></div>
-                    </div>`;
-                }).join('');
+            cart = normalizeCartList(cart);
+            const list = document.getElementById('cartItemsList');
+            const checkoutBtn = document.getElementById('btnCartCheckout');
+
+            if (cart.length === 0) {
+                list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding: 40px 0; font-size:16px;">Your cart is empty.</p>`;
+                document.getElementById('cartTotalDisplay').innerText = `Rp 0`;
+                if (checkoutBtn) checkoutBtn.disabled = true;
+                return;
             }
+
+            const selectedItems = getSelectedCartItems();
+            const allSelected = cart.length > 0 && selectedItems.length === cart.length;
+            const total = selectedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            const selectBarHtml = `
+                <div class="cart-select-bar">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#fff; font-size:12px;">
+                        <input type="checkbox" class="cart-checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAllCart(this.checked)">
+                        <span>Pilih Produk (${selectedItems.length}/${cart.length})</span>
+                    </label>
+                    <span style="color:#4ade80; font-size:11px; font-weight:700;">Terpilih: ${selectedItems.length} item</span>
+                </div>
+            `;
+
+            const itemsHtml = cart.map((item, index) => {
+                let imgUrl = item.images ? item.images[0] : (item.image ? item.image : 'https://via.placeholder.com/60');
+                let variantInfo = [item.size, item.color].filter(Boolean).join(' • ');
+                return `<div class="list-item" style="align-items:center; gap:10px;">
+                    <input type="checkbox" class="cart-checkbox" ${item.selected ? 'checked' : ''} onchange="toggleCartItemCheck('${item._cartKey}')">
+                    <img src="${imgUrl}" style="width:56px; height:56px; object-fit:cover; border-radius:6px; border:1px solid #333; flex-shrink:0;">
+                    <div style="flex-grow:1; padding-right:8px;"><b style="color:white; font-size:13px; line-height:1.3; display:block; margin-bottom:4px;">${item.name}</b>${variantInfo ? `<span style="color:#aaa; font-size:11px; display:block; margin-bottom:2px;">${variantInfo}</span>` : ''}<span style="color:var(--text-dim); font-size:12px;">Qty: ${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</span></div>
+                    <div style="text-align:right; flex-shrink:0;"><b style="color:${item.selected ? 'var(--primary)' : '#777'}; font-size:14px; display:block; margin-bottom:5px;">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</b><span style="color:#ef4444; font-size:11px; cursor:pointer; font-weight:bold; background:rgba(239,68,68,0.1); padding:4px 8px; border-radius:4px;" onclick="removeItem(${index})">REMOVE</span></div>
+                </div>`;
+            }).join('');
+
+            list.innerHTML = selectBarHtml + itemsHtml;
             document.getElementById('cartTotalDisplay').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            if (checkoutBtn) checkoutBtn.disabled = selectedItems.length === 0;
         }
 
         async function removeItem(index) {
@@ -1194,6 +1255,14 @@
             await loadUserAccountData(currentUser);
 
             if(cart.length === 0) { showToast("Your cart is empty!", 'warning'); return; }
+
+            const selectedItems = getSelectedCartItems();
+            if(selectedItems.length === 0) {
+                showToast("Centang minimal 1 produk di keranjang untuk checkout!", 'warning');
+                openCart();
+                return;
+            }
+
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHIPPING INFO"; 
             document.getElementById('cEmail').value = currentUser.email || '';
             
@@ -1205,6 +1274,13 @@
         }
 
         async function calculateShipping() {
+            const selectedItems = getSelectedCartItems();
+            if(selectedItems.length === 0) {
+                showToast("Centang minimal 1 produk di keranjang untuk checkout!", 'warning');
+                openCart();
+                return;
+            }
+
             const cEmail = document.getElementById('cEmail').value; 
             const cName = document.getElementById('cName').value.trim(); 
             const cPhone = document.getElementById('cPhone').value.trim(); 
@@ -1226,7 +1302,7 @@
             }
             
             const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
-            let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            let subTotal = selectedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
             if(document.getElementById('saveAddressCheck').checked && currentUser && currentUser.uid) {
                 let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
@@ -1243,7 +1319,8 @@
 
             pendingOrderData = {
                 customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress },
-                items: cart,
+                items: selectedItems,
+                checkedOutKeys: selectedItems.map(i => i._cartKey),
                 subTotal: subTotal
             };
 
@@ -1253,14 +1330,14 @@
             document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung ongkos kirim resmi... ⏳</p>';
 
             try {
-                let availableCouriers = cart[0].couriers || 'jne,jnt,sicepat';
+                let availableCouriers = selectedItems[0].couriers || 'jne,jnt,sicepat';
                 if (Array.isArray(availableCouriers)) availableCouriers = availableCouriers.join(',');
                 let formatCouriers = String(availableCouriers).toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
                 
-                let originId = cart[0].originId;
+                let originId = selectedItems[0].originId;
                 
                 if(!originId) {
-                    let baseOrigin = cart[0].origin || 'JAKARTA SELATAN';
+                    let baseOrigin = selectedItems[0].origin || 'JAKARTA SELATAN';
                     let cleanOrigin = baseOrigin.replace(/KABUPATEN |KAB\. |KOTA /gi, '').trim();
                     const getAreaId = async (searchQuery) => {
                         const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(searchQuery)}`, {
@@ -1277,7 +1354,7 @@
                     throw new Error("Lokasi toko asal tidak valid/tidak ditemukan.");
                 }
 
-                let totalWeight = cart.reduce((sum, item) => sum + (500 * item.qty), 0);
+                let totalWeight = selectedItems.reduce((sum, item) => sum + (500 * item.qty), 0);
                 if(totalWeight < 1000) totalWeight = 1000;
 
                 const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
@@ -1320,7 +1397,7 @@
             } catch (e) {
                 console.warn("API Biteship error/limit, falling back to simulated rates:", e);
                 
-                let rawCouriers = cart[0].couriers || 'JNE,J&T';
+                let rawCouriers = selectedItems[0].couriers || 'JNE,J&T';
                 let availableCouriers = (Array.isArray(rawCouriers) ? rawCouriers.join(',') : String(rawCouriers)).split(',').map(s => s.trim());
                 let baseCost = destName.toUpperCase().includes("JAWA") || destName.toUpperCase().includes("BANDUNG") || destName.toUpperCase().includes("JAKARTA") ? 15000 : 35000;
                 if(destName.toUpperCase().includes("SUMATERA")) baseCost = 25000;
@@ -1410,7 +1487,10 @@
         }
 
         async function processPaymentMidtrans() {
-            if(!pendingOrderData) { alert("Data pesanan kosong, silakan ulangi!"); return; }
+            if(!pendingOrderData || !Array.isArray(pendingOrderData.items) || pendingOrderData.items.length === 0) {
+                alert("Data pesanan kosong, silakan pilih produk di keranjang dulu!");
+                return;
+            }
             const btn = document.querySelector('button[onclick="processPaymentMidtrans()"]');
             if(btn) { btn.innerText = "MEMBUKA PEMBAYARAN... ⏳"; btn.disabled = true; }
 
@@ -1450,7 +1530,8 @@
                         timestamp: Date.now() 
                     });
 
-                    cart = [];
+                    const keysToRemove = new Set(pendingOrderData.checkedOutKeys || []);
+                    cart = normalizeCartList(cart).filter(item => !keysToRemove.has(item._cartKey));
                     await persistCartToAccount();
                     
                     window.snap.pay(midtransData.token, {
