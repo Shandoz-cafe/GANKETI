@@ -197,7 +197,6 @@
         .skel-line.short { width: 40%; }
         .skel-line.medium { width: 70%; }
         @keyframes pulseSkel { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
-        
     </style>
 </head>
 <body>
@@ -345,7 +344,6 @@
         </div>
     </div>
 
-
     <footer>
         <div class="footer-grid">
             <div>
@@ -474,7 +472,7 @@
 
                 <div class="form-group">
                     <label>Kode Pos *</label>
-                    <input type="number" id="cZip" placeholder="Terisi otomatis..." readonly style="background: #111; color: #888;">
+                    <input type="number" id="cZip" placeholder="Terisi otomatis / ketik kode pos..." style="background: #111; color: #fff;">
                 </div>
                 
                 <div style="margin-bottom: 20px;">
@@ -508,31 +506,7 @@
                 <button class="btn-main" onclick="goToPayment()" style="margin-top: 20px; background:#f59e0b; color:#000;">LANJUT PEMBAYARAN ➔</button>
             </div>
 
-            <div id="paymentArea" style="display:none;">
-                <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px; text-align:center;">🔒 Secured by Midtrans</p>
-                <div style="text-align:center; margin-bottom:20px;">
-                    <span style="font-size:12px; color:#888;">Total Pembayaran</span><br>
-                    <b style="font-size:24px; color:var(--primary);" id="payTotalDisplay">Rp 0</b>
-                </div>
-
-                <h3 style="font-size: 14px; margin-bottom: 15px; color: #fff; border-bottom:1px solid #333; padding-bottom:5px;">Pilih Metode Pembayaran</h3>
-                
-                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
-                    <div><b style="font-size:13px; color:#fff;">QRIS</b><br><span style="font-size:11px; color:#888;">Gopay, ShopeePay, Dana, LinkAja</span></div>
-                    <span style="font-size:16px;">📱</span>
-                </div>
-                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
-                    <div><b style="font-size:13px; color:#fff;">Virtual Account</b><br><span style="font-size:11px; color:#888;">BCA, Mandiri, BRI, BNI</span></div>
-                    <span style="font-size:16px;">🏦</span>
-                </div>
-                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
-                    <div><b style="font-size:13px; color:#fff;">Minimarket</b><br><span style="font-size:11px; color:#888;">Alfamart, Indomaret</span></div>
-                    <span style="font-size:16px;">🏪</span>
-                </div>
-                
-                <button class="btn-main" onclick="processPaymentMidtrans()" style="margin-top: 20px; background:#3b82f6; color:#fff;">BAYAR SEKARANG ➔</button>
-
-            </div>
+            <div id="paymentArea" style="display:none;"></div>
 
             <div id="textInfoArea" style="display:none;" class="info-content"></div>
 
@@ -584,13 +558,17 @@
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
         function normalizeCartList(items) {
-            return (Array.isArray(items) ? items : []).map((item, idx) => ({
-                ...item,
-                qty: Math.max(1, Number(item?.qty) || 1),
-                price: Number(item?.price) || 0,
-                _cartKey: item?._cartKey || `${item?.id || 'item'}-${idx}-${item?.size || ''}-${item?.color || ''}`,
-                selected: item?.selected !== false
-            }));
+            return (Array.isArray(items) ? items : []).map((item, idx) => {
+                const key = item?.cartItemId || item?._cartKey || `${item?.id || 'item'}-${idx}-${item?.size || ''}-${item?.color || ''}`;
+                return {
+                    ...item,
+                    qty: Math.max(1, Number(item?.qty) || 1),
+                    price: Number(item?.price) || 0,
+                    cartItemId: key,
+                    _cartKey: key,
+                    selected: item?.selected !== false
+                };
+            });
         }
 
         function getSelectedCartItems() {
@@ -1854,7 +1832,6 @@
                 });
             }, 500); 
         }
-
     </script>
 </body>
 </html>
