@@ -464,6 +464,13 @@
         let currentCategoriesData = []; let currentEditCatId = null;
         let currentFeaturedCatsData = {}; let currentEditFcId = null;
 
+        function updateStatus(orderId, newStatus) {
+            if (!orderId || !newStatus) return;
+            db.ref('orders/' + orderId).update({ status: newStatus })
+                .then(() => alert('Status pesanan diperbarui ke: ' + newStatus))
+                .catch(err => alert('Gagal mengubah status: ' + err.message));
+        }
+
         function parseSlugTitleFromUrl(rawUrl) {
             try {
                 const u = new URL(rawUrl);
@@ -849,7 +856,7 @@
                 }
 
                 const newProductRef = db.ref('products').push();
-                let data = { name, desc, unit, sizes, colors, minOrder: parseInt(minOrder), maxOrder: parseInt(maxOrder), origin, originId, couriers: checkedCouriers, category: checkedCats.join(', '), cost: parseInt(cost), price: parseInt(price), stock: parseInt(stock), images: imgUrls, timestamp: Date.now(), isPopular: false };
+                let data = { name, desc, unit, sizes, colors, minOrder: parseInt(minOrder), maxOrder: parseInt(maxOrder), origin, originId, couriers: checkedCouriers, category: checkedCats.join(', '), cost: parseInt(cost), price: parseInt(price), stock: parseInt(stock), weight: 500, images: imgUrls, timestamp: Date.now(), isPopular: false };
                 
                 if(orig) data.originalPrice = parseInt(orig); 
                 if(link) data.link = link; 
@@ -881,6 +888,7 @@
                 return alert("Pilih Kota Asal dari dropdown Biteship terlebih dahulu!");
             }
 
+            const existingProd = adminProductsData[currentEditId] || {};
             let u = { 
                 name: document.getElementById('eName').value, desc: document.getElementById('eDesc').value.trim(), 
                 unit: document.getElementById('eUnit').value, sizes: document.getElementById('eSizes').value.trim() || 'All Size',
@@ -888,6 +896,7 @@
                 minOrder: parseInt(document.getElementById('eMinOrder').value) || 1, maxOrder: parseInt(document.getElementById('eMaxOrder').value) || 9999,
                 origin: originStr, originId: originIdStr, couriers: checkedCouriers.join(', '), category: checkedCats.join(', '), 
                 cost: parseInt(document.getElementById('eCost').value), price: parseInt(document.getElementById('ePrice').value), stock: parseInt(document.getElementById('eStock').value),
+                weight: Number(existingProd.weight) || 500,
                 sizeText: document.getElementById('eSizeText').value.trim() 
             };
             
