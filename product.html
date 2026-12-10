@@ -349,15 +349,21 @@
         const auth = firebase.auth();
         const db = firebase.database();
 
+        localStorage.removeItem('ganketiCart');
         localStorage.removeItem('ganketiAddresses');
 
         let currentProduct = null;
-        let cart = JSON.parse(localStorage.getItem('ganketiCart') || '[]');
+        let cart = [];
         let checkoutItems = [];
         let checkoutSource = 'cart';
         let wishlist = JSON.parse(localStorage.getItem('ganketiWishlist') || '[]');
         let selectedRating = 5;
         let currentUser = null;
+        let authInitialized = false;
+        let authReadyResolve;
+        const authReadyPromise = new Promise(resolve => {
+            authReadyResolve = resolve;
+        });
 
         let savedAddresses = [];
         let pendingOrderData = null; 
@@ -369,17 +375,126 @@
         const areaCache = {};
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
+        function normalizeCartList(items) {
+            return (Array.isArray(items) ? items : []).map((item, idx) => {
+                const key = item?.cartItemId || item?._cartKey || `${item?.id || 'item'}-${idx}-${item?.size || ''}-${item?.color || ''}`;
+                return {
+                    ...item,
+                    qty: Math.max(1, Number(item?.qty) || 1),
+                    price: Number(item?.price) || 0,
+                    cartItemId: key,
+                    _cartKey: key,
+                    selected: item?.selected !== false
+                };
+            });
+        }
+
+        function waitForAuthReady() {
+            if (authInitialized) return Promise.resolve(auth.currentUser || currentUser);
+            return Promise.race([
+                authReadyPromise,
+                new Promise(resolve => setTimeout(() => resolve(auth.currentUser || currentUser), 2500))
+            ]);
+        }
+
+        function getCartStorageKey(user = currentUser) {
+            return user && user.uid ? `ganketiCart_${user.uid}` : 'ganketiCart_guest';
+        }
+
+        function getAddressStorageKey(user = currentUser) {
+            return user && user.uid ? `ganketiAddresses_${user.uid}` : 'ganketiAddresses_guest';
+        }
+
         function updateCartCount() { 
-            document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0); 
+            const countEl = document.getElementById('cartCount');
+            if (countEl) {
+                countEl.innerText = normalizeCartList(cart).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            }
         }
         updateCartCount();
 
-        auth.onAuthStateChanged(user => {
-            currentUser = user;
-            savedAddresses = [];
+        function saveLocalUserData(user = currentUser) {
+            cart = normalizeCartList(cart);
+            localStorage.setItem(getCartStorageKey(user), JSON.stringify(cart));
+            if (user && user.uid) {
+                localStorage.setItem(getAddressStorageKey(user), JSON.stringify(savedAddresses));
+            }
+            updateCartCount();
+        }
+
+        async function persistCartToAccount() {
+            cart = normalizeCartList(cart);
+            saveLocalUserData(currentUser);
+            if (currentUser && currentUser.uid) {
+                try {
+                    await db.ref(`users/${currentUser.uid}/cart`).set(cart);
+                } catch (e) {
+                    console.warn("Gagal sinkron keranjang ke Firebase:", e);
+                }
+            }
+        }
+
+        async function loadUserAccountData(user) {
+            if (!user || !user.uid) {
+                cart = normalizeCartList(JSON.parse(localStorage.getItem(getCartStorageKey(null)) || '[]'));
+                savedAddresses = [];
+                updateCartCount();
+                renderSavedAddresses();
+                clearAddressForm();
+                return;
+            }
+
+            const localCart = JSON.parse(localStorage.getItem(getCartStorageKey(user)) || '[]');
+            const localAddr = JSON.parse(localStorage.getItem(getAddressStorageKey(user)) || '[]');
+            cart = normalizeCartList(localCart);
+            savedAddresses = Array.isArray(localAddr) ? localAddr : [];
+            updateCartCount();
             renderSavedAddresses();
+
+            try {
+                const [cartSnap, addrSnap] = await Promise.all([
+                    db.ref(`users/${user.uid}/cart`).once('value'),
+                    db.ref(`users/${user.uid}/addresses`).once('value')
+                ]);
+
+                if (cartSnap.exists()) {
+                    const fbCart = cartSnap.val();
+                    const rawList = Array.isArray(fbCart) ? fbCart : Object.values(fbCart || {});
+                    cart = normalizeCartList(rawList);
+                } else if (cart.length > 0) {
+                    await db.ref(`users/${user.uid}/cart`).set(cart);
+                }
+
+                if (addrSnap.exists()) {
+                    const addrData = addrSnap.val();
+                    savedAddresses = addrData
+                        ? Object.entries(addrData).map(([firebaseKey, adr]) => ({ ...adr, firebaseKey }))
+                        : [];
+                } else {
+                    savedAddresses = [];
+                }
+
+                saveLocalUserData(user);
+                renderSavedAddresses();
+            } catch (e) {
+                console.warn("Gagal memuat data akun dari Firebase:", e);
+            }
+        }
+
+        auth.onAuthStateChanged(async user => {
+            currentUser = user;
+            authInitialized = true;
+            if (authReadyResolve) {
+                authReadyResolve(user);
+                authReadyResolve = null;
+            }
+
+            await loadUserAccountData(user);
             if (!user) {
                 clearAddressForm();
+            } else if (isCheckoutPending) {
+                isCheckoutPending = false;
+                goToShipping();
             }
         });
 
@@ -532,7 +647,11 @@
             return [];
         }
 
-        function addToCart(isBuyNow = false) {
+        async function addToCart(isBuyNow = false) {
+            const activeUser = await waitForAuthReady();
+            currentUser = activeUser || auth.currentUser;
+            await loadUserAccountData(currentUser);
+
             const selectedSize = document.getElementById('pSize').value; 
             const selectedColor = document.getElementById('pColor') ? document.getElementById('pColor').value : 'Default';
             const inputQty = parseInt(document.getElementById('pQty').value);
@@ -550,7 +669,10 @@
             const newItemPayload = {
                 ...currentProduct,
                 cartItemId: cartItemId,
+                _cartKey: cartItemId,
+                selected: true,
                 name: dName,
+                size: selectedSize,
                 qty: inputQty,
                 color: selectedColor,
                 origin: currentProduct.origin || '',
@@ -565,10 +687,12 @@
                 return;
             }
 
-            const existing = cart.find(c => c.cartItemId === cartItemId);
+            cart = normalizeCartList(cart);
+            const existing = cart.find(c => (c.cartItemId || c._cartKey) === cartItemId);
             if(existing) { 
                 if(existing.qty + inputQty > maxQ) return showToast("Melebihi batas stok!");
                 existing.qty += inputQty; 
+                existing.selected = true;
                 existing.couriers = courierArr;
                 existing.origin = currentProduct.origin || '';
                 existing.originId = currentProduct.originId || '';
@@ -577,15 +701,15 @@
                 cart.push(newItemPayload); 
             }
 
-            localStorage.setItem('ganketiCart', JSON.stringify(cart)); 
-            updateCartCount();
+            await persistCartToAccount();
             showToast("Berhasil ditambahkan ke Keranjang! 🛒");
         }
 
         function checkoutFromCart() {
-            if(cart.length === 0) { showToast("Keranjang kosong!"); return; }
+            const selectedItems = normalizeCartList(cart).filter(item => item.selected !== false);
+            if(selectedItems.length === 0) { showToast("Keranjang kosong atau belum ada item terpilih!"); return; }
             checkoutSource = 'cart';
-            checkoutItems = cart.map(item => ({ ...item }));
+            checkoutItems = selectedItems.map(item => ({ ...item }));
             goToShipping();
         }
 
@@ -622,11 +746,12 @@
         function openCart() {
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHOPPING CART";
             document.getElementById('cartArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
+            cart = normalizeCartList(cart);
             const list = document.getElementById('cartItemsList'); let total = 0;
             if (cart.length === 0) { list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding: 40px 0; font-size:16px;">Your cart is empty.</p>`; } 
             else {
                 list.innerHTML = cart.map((item, index) => {
-                    total += (item.price * item.qty);
+                    if (item.selected !== false) total += (item.price * item.qty);
                     let imgUrl = item.images ? item.images[0] : (item.image ? item.image : 'https://via.placeholder.com/60');
                     return `<div class="list-item" style="align-items:flex-start;">
                         <img src="${imgUrl}" style="width:60px; height:60px; object-fit:cover; border-radius:6px; margin-right:15px; border:1px solid #333;">
@@ -638,7 +763,11 @@
             document.getElementById('cartTotalDisplay').innerText = `Rp ${total.toLocaleString('id-ID')}`;
         }
 
-        function removeItem(index) { cart.splice(index, 1); localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount(); openCart(); }
+        async function removeItem(index) {
+            cart.splice(index, 1);
+            await persistCartToAccount();
+            openCart();
+        }
 
         function openAuthModal() {
             hideAllAreas(); document.getElementById('modalTitle').innerText = "AUTHENTICATION";
@@ -698,8 +827,15 @@
         }
 
         function executeLogout() {
+            const prevUser = currentUser;
             auth.signOut().then(() => {
+                if (prevUser && prevUser.uid) {
+                    localStorage.removeItem(getCartStorageKey(prevUser));
+                    localStorage.removeItem(getAddressStorageKey(prevUser));
+                }
+                cart = [];
                 savedAddresses = [];
+                updateCartCount();
                 renderSavedAddresses();
                 clearAddressForm();
                 closeModal();
@@ -719,6 +855,7 @@
                 savedAddresses = data
                     ? Object.entries(data).map(([firebaseKey, adr]) => ({ ...adr, firebaseKey }))
                     : [];
+                localStorage.setItem(getAddressStorageKey(currentUser), JSON.stringify(savedAddresses));
             } catch (e) {
                 savedAddresses = [];
             }
@@ -737,7 +874,10 @@
         }
 
         async function goToShipping() { 
-            const activeList = checkoutItems.length > 0 ? checkoutItems : cart;
+            const activeUser = await waitForAuthReady();
+            currentUser = activeUser || auth.currentUser;
+
+            const activeList = checkoutItems.length > 0 ? checkoutItems : normalizeCartList(cart).filter(i => i.selected !== false);
             if(activeList.length === 0) { showToast("Keranjang kosong!"); return; }
             if(checkoutItems.length === 0) {
                 checkoutSource = 'cart';
@@ -750,7 +890,7 @@
             }
             hideAllAreas(); document.getElementById('modalTitle').innerText = "SHIPPING INFO"; 
             document.getElementById('cEmail').value = currentUser.email;
-            await loadUserAddresses();
+            await loadUserAccountData(currentUser);
             if(document.getElementById('cName').value === "") document.getElementById('cName').value = currentUser.displayName || '';
             document.getElementById('shippingArea').style.display = 'block'; 
             document.getElementById('mainModal').style.display = 'flex';
@@ -980,7 +1120,7 @@
 
             if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destSearch) { showToast("Lengkapi data alamat, kecamatan, dan kode pos!"); return; }
 
-            const baseItems = checkoutItems.length > 0 ? checkoutItems : cart;
+            const baseItems = checkoutItems.length > 0 ? checkoutItems : normalizeCartList(cart).filter(i => i.selected !== false);
             renderShippingItemsSummary(baseItems);
 
             hideAllAreas(); document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN"; document.getElementById('shippingOptionsArea').style.display = 'block';
@@ -1016,7 +1156,12 @@
                     await saveAddressForCurrentUser(newAdr);
                 }
 
-                pendingOrderData = { customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress }, items: activeItems, subTotal: subTotal };
+                pendingOrderData = {
+                    customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress },
+                    items: activeItems,
+                    checkedOutKeys: checkoutSource === 'cart' ? activeItems.map(i => i.cartItemId || i._cartKey) : [],
+                    subTotal: subTotal
+                };
 
                 const adminCouriers = getAdminCourierChoices(activeItems[0]);
                 if(!adminCouriers || adminCouriers.length === 0) {
@@ -1147,9 +1292,9 @@
                     await newOrderRef.set({ invoice_no: invoiceNumber, date: orderDate, customer: pendingOrderData.customer, items: pendingOrderData.items, shippingCost: pendingOrderData.shippingCost, courier: pendingOrderData.courier, total: pendingOrderData.total, status: "UNPAID", payment_token: midtransData.token, timestamp: Date.now() });
 
                     if (checkoutSource === 'cart') {
-                        cart = [];
-                        localStorage.setItem('ganketiCart', JSON.stringify(cart));
-                        updateCartCount();
+                        const keysToRemove = new Set(pendingOrderData.checkedOutKeys || []);
+                        cart = normalizeCartList(cart).filter(item => !keysToRemove.has(item.cartItemId || item._cartKey));
+                        await persistCartToAccount();
                     }
                     checkoutItems = [];
 
