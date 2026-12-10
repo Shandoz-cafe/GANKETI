@@ -250,7 +250,7 @@
                 const fullText = [a.name, a.administrative_division_level_2_name, a.administrative_division_level_1_name]
                     .filter(Boolean)
                     .join(', ');
-                const safeName = fullText.replace(/'/g, "\\'");
+                const safeName = fullText.replace(/'/g, "\'");
                 return `<div class="dest-item" onclick="selectDest('${a.id}', '${safeName}')">${fullText}</div>`;
             }).join('');
         }
