@@ -21,6 +21,8 @@
         input:focus, select:focus, textarea:focus { border-color: #4ade80; }
         .btn-action { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s;}
         .btn-action:hover { opacity: 0.8; }
+        .btn-import { padding: 12px 16px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer; letter-spacing: 0.5px; white-space: nowrap; }
+        .btn-import:hover { opacity: 0.85; }
         
         .cat-checkbox { display: none; }
         .cat-label { display: inline-block; background: #222; color: #888; padding: 8px 15px; border-radius: 20px; font-size: 11px; cursor: pointer; border: 1px solid #444; margin: 0 5px 8px 0; transition: 0.3s; font-weight: bold;}
@@ -142,16 +144,15 @@
             <div style="display: flex; gap: 10px;"><div class="form-group" style="flex:1;"><label>Jumlah Stok</label><input type="number" id="eStock"></div><div class="form-group" style="flex:1;"><label>Harga Coret</label><input type="number" id="eOriginalPrice"></div></div>
             
             <div class="form-group" style="position:relative;">
-                <label>Kota Asal (Pilih dari Dropdown Biteship!)</label>
-                <input type="text" id="eOrigin" placeholder="Ketik min 4 huruf..." oninput="searchBiteshipOrigin(this.value, 'e')" autocomplete="off">
+                <label>Kota Asal (Pilih dari Dropdown!)</label>
+                <input type="text" id="eOrigin" placeholder="Ketik min 3 huruf..." oninput="searchBiteshipOrigin(this.value, 'e')" autocomplete="off">
                 <input type="hidden" id="eOriginId">
                 <div id="eOriginResults" class="autocomplete-box"></div>
             </div>
 
             <div class="form-group">
-                <label>Kurir & Layanan Pengiriman (Pilih dari Biteship)</label>
-                <input type="text" id="eCourierSearch" placeholder="Ketik huruf/nama kurir atau layanan (cth: a, jne, reg)..." oninput="filterBiteshipCouriers('e')" style="margin-bottom: 8px; padding: 9px 12px; font-size: 12px;">
-                <div id="eCourierContainer" style="display:flex; gap:5px; flex-wrap:wrap; max-height: 160px; overflow-y: auto; padding: 10px; border: 1px solid #333; border-radius: 8px; background: #0a0a0a;">
+                <label>Kurir Pengiriman (Tarik Data Live Biteship)</label>
+                <div id="eCourierContainer" style="display:flex; gap:5px; flex-wrap:wrap; max-height: 150px; overflow-y: auto; padding: 10px; border: 1px solid #333; border-radius: 8px; background: #0a0a0a;">
                     <span style="color:#888; font-size:11px;">Memuat data kurir...</span>
                 </div>
             </div>
@@ -206,19 +207,17 @@
             </div>
 
             <div id="tabUpload">
-                <div class="form-group" id="shopeeImportBox" style="background:#0d0d0d; border:1px solid #2b2b2b; padding:12px; border-radius:8px; margin-bottom:16px;">
-                    <label for="shopeeImportUrl">Import Otomatis dari Link Shopee (AI)</label>
+                <div class="form-group" id="shopeeImportBox" style="background:#0a0a0a; padding:15px; border-radius:8px; border:1px dashed #3b82f6; margin-bottom:20px;">
+                    <label for="shopeeImportUrl" style="color:#60a5fa;">Import Otomatis dari Link Shopee</label>
                     <div style="display:flex; gap:8px; margin-top:6px;">
                         <input type="url" id="shopeeImportUrl" placeholder="Tempel link produk Shopee di sini...">
-                        <button type="button" onclick="importFromShopeeLink()" id="btnImportShopee" style="padding:0 14px; border-radius:8px; border:none; background:#f59e0b; color:#000; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap;">
-                            AMBIL DATA
-                        </button>
+                        <button type="button" class="btn-import" onclick="importFromShopee()">AMBIL DATA</button>
                     </div>
-                    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:#bbb; text-transform:none; font-weight:500; cursor:pointer;">
-                        <input type="checkbox" id="importShopeeImagesOpt" checked style="width:auto;">
-                        Ambil info foto produk dari link (opsional; upload file foto tetap manual)
+                    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:11px; color:#ccc; text-transform:none; letter-spacing:0; cursor:pointer;">
+                        <input type="checkbox" id="importShopeeImage" style="width:auto; margin:0;">
+                        <span>Ambil info foto produk dari link (opsional)</span>
                     </label>
-                    <small id="shopeeImportStatus" style="display:block; margin-top:6px; color:#888; font-size:11px;"></small>
+                    <small id="shopeeImportStatus" style="display:block; margin-top:6px; font-size:11px; color:#aaa;"></small>
                 </div>
 
                 <div class="form-group"><label>Nama Produk</label><input type="text" id="pName"></div>
@@ -281,16 +280,15 @@
                 <div style="display: flex; gap: 10px;"><div class="form-group" style="flex:1;"><label>Jumlah Stok</label><input type="number" id="pStock" placeholder="50"></div><div class="form-group" style="flex:1;"><label>Harga Coret</label><input type="number" id="pOriginalPrice" placeholder="Opsional"></div></div>
                 
                 <div class="form-group" style="position:relative;">
-                    <label>Dikirim Dari Kota Asal (Wajib Pilih Dropdown Biteship!)</label>
-                    <input type="text" id="pOrigin" placeholder="Ketik min 4 huruf (Cth: Bandung)..." oninput="searchBiteshipOrigin(this.value, 'p')" autocomplete="off">
+                    <label>Dikirim Dari Kota Asal (Wajib Pilih Dropdown!)</label>
+                    <input type="text" id="pOrigin" placeholder="Ketik min 3 huruf (Cth: Sumedang)..." oninput="searchBiteshipOrigin(this.value, 'p')" autocomplete="off">
                     <input type="hidden" id="pOriginId">
                     <div id="pOriginResults" class="autocomplete-box"></div>
                 </div>
 
                 <div class="form-group">
-                    <label>Kurir & Layanan Pengiriman (Pilih dari Biteship)</label>
-                    <input type="text" id="pCourierSearch" placeholder="Ketik huruf/nama kurir atau layanan (cth: a, jne, reg)..." oninput="filterBiteshipCouriers('p')" style="margin-bottom: 8px; padding: 9px 12px; font-size: 12px;">
-                    <div id="pCourierContainer" style="display:flex; gap:5px; flex-wrap:wrap; max-height: 160px; overflow-y: auto; padding: 10px; border: 1px solid #333; border-radius: 8px; background: #0a0a0a;">
+                    <label>Kurir Pengiriman (Tarik Data Live Biteship)</label>
+                    <div id="pCourierContainer" style="display:flex; gap:5px; flex-wrap:wrap; max-height: 150px; overflow-y: auto; padding: 10px; border: 1px solid #333; border-radius: 8px; background: #0a0a0a;">
                         <span style="color:#888; font-size:11px;">Memuat data kurir...</span>
                     </div>
                 </div>
@@ -464,158 +462,6 @@
         let currentCategoriesData = []; let currentEditCatId = null;
         let currentFeaturedCatsData = {}; let currentEditFcId = null;
 
-        function updateStatus(orderId, newStatus) {
-            if (!orderId || !newStatus) return;
-            db.ref('orders/' + orderId).update({ status: newStatus })
-                .then(() => alert('Status pesanan diperbarui ke: ' + newStatus))
-                .catch(err => alert('Gagal mengubah status: ' + err.message));
-        }
-
-        function isUrlLikeText(str) {
-            const s = String(str || '').trim();
-            if (!s) return true;
-            return (
-                /^https?:\/\//i.test(s) ||
-                /extraParams=/i.test(s) ||
-                /-i\.\d+\.\d+/i.test(s) ||
-                (/^[a-z0-9-]+-[a-z0-9-]+/i.test(s) && !/\s/.test(s))
-            );
-        }
-
-        function parseSlugTitleFromUrl(rawUrl) {
-            try {
-                const u = new URL(rawUrl);
-                const parts = u.pathname.split('/').filter(Boolean);
-                const slugPart = parts.find(p => !p.startsWith('product.') && p !== 'op' && p !== 'universal-link');
-                if (!slugPart) return '';
-                const cleaned = slugPart
-                    .replace(/-i\.\d+\.\d+.*$/i, '')
-                    .replace(/[-_]+/g, ' ')
-                    .trim();
-                return cleaned.replace(/ \w/g, c => c.toUpperCase());
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function getAvailableCategoriesForAi() {
-            return Array.from(document.querySelectorAll('.pCatCb'))
-                .map(cb => (cb.value || '').trim())
-                .filter(Boolean);
-        }
-
-        async function importFromShopeeLink() {
-            const inputEl = document.getElementById('shopeeImportUrl');
-            const statusEl = document.getElementById('shopeeImportStatus');
-            const btnEl = document.getElementById('btnImportShopee');
-            const includeImages = document.getElementById('importShopeeImagesOpt')?.checked ?? true;
-
-            const nameEl = document.getElementById('pName');
-            const sizesEl = document.getElementById('pSizes');
-            const colorsEl = document.getElementById('pColors');
-            const priceEl = document.getElementById('pPrice');
-            const origPriceEl = document.getElementById('pOriginalPrice');
-            const descEl = document.getElementById('pDesc');
-            const linkEl = document.getElementById('pLink');
-
-            const url = (inputEl?.value || '').trim();
-            if (!url) {
-                if (statusEl) {
-                    statusEl.textContent = 'Tempelkan link produk Shopee terlebih dahulu.';
-                    statusEl.style.color = '#ef4444';
-                }
-                return;
-            }
-
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.textContent = 'MEMPROSES...';
-            }
-            if (statusEl) {
-                statusEl.textContent = 'Mengambil dan merapikan data dengan AI...';
-                statusEl.style.color = '#aaa';
-            }
-
-            if (linkEl && !linkEl.value.trim()) {
-                linkEl.value = url;
-            }
-
-            let filledFromApi = false;
-
-            try {
-                const res = await fetch('https://ganketi-kasir.vercel.app/api/import-shopee', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        url,
-                        includeImages,
-                        categories: getAvailableCategoriesForAi()
-                    })
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.success && data.product) {
-                        const p = data.product;
-                        if (p.name && !isUrlLikeText(p.name) && nameEl) {
-                            nameEl.value = String(p.name).trim();
-                        }
-                        if (p.sizes && !isUrlLikeText(p.sizes) && sizesEl) {
-                            sizesEl.value = String(p.sizes).trim();
-                        }
-                        if (p.colors && !isUrlLikeText(p.colors) && colorsEl) {
-                            colorsEl.value = String(p.colors).trim();
-                        }
-                        if (p.price && priceEl) {
-                            priceEl.value = Number(String(p.price).replace(/[^0-9]/g, '')) || '';
-                        }
-                        if (p.originalPrice && origPriceEl) {
-                            origPriceEl.value = Number(String(p.originalPrice).replace(/[^0-9]/g, '')) || '';
-                        }
-                        if (p.description && !isUrlLikeText(p.description) && descEl) {
-                            descEl.value = String(p.description).trim();
-                        }
-
-                        if (p.category) {
-                            const catCb = Array.from(document.querySelectorAll('.pCatCb')).find(
-                                cb => String(cb.value || '').trim().toLowerCase() === String(p.category).trim().toLowerCase()
-                            );
-                            if (catCb) catCb.checked = true;
-                        }
-
-                        let imgNote = '';
-                        if (includeImages && Array.isArray(p.images) && p.images.length > 0) {
-                            imgNote = ` Referensi foto: ${p.images.join(', ')}`;
-                        }
-
-                        filledFromApi = true;
-                        if (statusEl) {
-                            statusEl.textContent = 'Data produk berhasil diisi AI. Silakan cek kembali dan upload file foto bila perlu.' + imgNote;
-                            statusEl.style.color = '#4ade80';
-                        }
-                    }
-                }
-            } catch (err) {
-                console.warn('Gagal memanggil endpoint import-shopee:', err);
-            }
-
-            if (!filledFromApi) {
-                const guessedName = parseSlugTitleFromUrl(url);
-                if (guessedName && nameEl && !nameEl.value.trim()) {
-                    nameEl.value = guessedName;
-                }
-                if (statusEl) {
-                    statusEl.textContent = 'Endpoint AI belum merespons/dibatasi. Nama dari link (jika ada) sudah diisi—lengkapi data lain secara manual.';
-                    statusEl.style.color = '#f59e0b';
-                }
-            }
-
-            if (btnEl) {
-                btnEl.disabled = false;
-                btnEl.textContent = 'AMBIL DATA';
-            }
-        }
-
         function compressImage(file, maxWidth = 1000, quality = 0.8) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -633,6 +479,50 @@
                     };
                 };
             });
+        }
+
+        function importFromShopee() {
+            const urlInput = document.getElementById('shopeeImportUrl');
+            const statusEl = document.getElementById('shopeeImportStatus');
+            const wantImage = document.getElementById('importShopeeImage').checked;
+            const rawUrl = (urlInput.value || '').trim();
+
+            if (!rawUrl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.innerText = 'Masukkan link produk Shopee terlebih dahulu.';
+                return;
+            }
+
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(rawUrl);
+            } catch (e) {
+                statusEl.style.color = '#ef4444';
+                statusEl.innerText = 'Format URL tidak valid.';
+                return;
+            }
+
+            document.getElementById('pLink').value = parsedUrl.href;
+
+            // Coba ekstrak judul produk dari slug URL Shopee (contoh: .../Nama-Produk-i.12345.67890)
+            const pathParts = decodeURIComponent(parsedUrl.pathname).split('/').filter(Boolean);
+            let extractedTitle = '';
+            const slugPart = pathParts.find(seg => !seg.startsWith('i.') && !/^\d+$/.test(seg) && seg.includes('-'));
+            if (slugPart) {
+                extractedTitle = slugPart
+                    .replace(/-i\.\d+\.\d+.*$/i, '')
+                    .replace(/-/g, ' ')
+                    .trim();
+            }
+
+            if (extractedTitle && !document.getElementById('pName').value.trim()) {
+                document.getElementById('pName').value = extractedTitle;
+            }
+
+            statusEl.style.color = '#4ade80';
+            statusEl.innerText = wantImage
+                ? 'Link tersimpan ke URL Supplier. Catatan: Shopee memblokir akses langsung/foto dari browser (CORS), silakan unggah foto produk manual jika diperlukan.'
+                : 'Link tersimpan ke URL Supplier. Silakan lengkapi detail harga, stok, dan foto produk.';
         }
 
         function switchTab(tabName) {
@@ -656,118 +546,38 @@
 
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
         let searchTimeout;
-        let allBiteshipCouriers = [];
-        const adminOriginCache = {};
 
         async function loadBiteshipCouriers() {
             const pContainer = document.getElementById('pCourierContainer'); const eContainer = document.getElementById('eCourierContainer');
             try {
                 const res = await fetch('https://api.biteship.com/v1/couriers', { headers: { 'Authorization': BITESHIP_KEY } });
                 const data = await res.json();
-                if(res.ok && data.success && Array.isArray(data.couriers)) {
-                    const mapUnique = new Map();
-                    data.couriers.forEach(c => {
-                        const courierCode = (c.courier_code || c.courier_name || '').trim();
-                        const courierDisplay = (c.courier_name || courierCode).trim();
-                        const serviceName = (c.courier_service_name || '').trim();
-                        const labelText = serviceName ? `${courierDisplay.toUpperCase()} - ${serviceName}` : courierDisplay.toUpperCase();
-                        const itemKey = `${courierCode.toLowerCase()}__${serviceName.toLowerCase()}`;
-                        if(courierCode && !mapUnique.has(itemKey)) {
-                            mapUnique.set(itemKey, {
-                                value: labelText,
-                                label: labelText,
-                                searchText: `${courierDisplay} ${courierCode} ${serviceName}`.toLowerCase()
-                            });
-                        }
-                    });
-                    allBiteshipCouriers = Array.from(mapUnique.values()).sort((a, b) => a.label.localeCompare(b.label));
-                    renderBiteshipCourierOptions('p', '');
-                    renderBiteshipCourierOptions('e', '');
-                } else {
-                    const errMsg = `<span style="color:#ef4444; font-size:11px;">Gagal memuat kurir Biteship (${data.error || res.status}).</span>`;
-                    if(pContainer) pContainer.innerHTML = errMsg;
-                    if(eContainer) eContainer.innerHTML = errMsg;
+                if(data.success && data.couriers) {
+                    let uniqueCouriers = [...new Set(data.couriers.map(c => c.courier_name))]; uniqueCouriers.sort(); 
+                    let cbUpload = uniqueCouriers.map(c => `<label><input type="checkbox" class="cat-checkbox pCourierCb" value="${c}"><span class="cat-label" style="text-transform:uppercase;">${c}</span></label>`).join('');
+                    let cbEdit = uniqueCouriers.map(c => `<label><input type="checkbox" class="cat-checkbox eCourierCb" value="${c}"><span class="cat-label" style="text-transform:uppercase;">${c}</span></label>`).join('');
+                    if(pContainer) pContainer.innerHTML = cbUpload; if(eContainer) eContainer.innerHTML = cbEdit;
                 }
             } catch(e) { if(pContainer) pContainer.innerHTML = '<span style="color:#ef4444; font-size:11px;">Gagal memuat API kurir. Cek koneksi Anda.</span>'; }
         }
 
-        function renderBiteshipCourierOptions(type, keyword = '', preselectedValues = []) {
-            const container = document.getElementById(type + 'CourierContainer');
-            if(!container) return;
-
-            const checkedNow = preselectedValues.length > 0
-                ? preselectedValues.map(v => v.toLowerCase())
-                : Array.from(document.querySelectorAll('.' + type + 'CourierCb:checked')).map(cb => cb.value.toLowerCase());
-
-            const q = keyword.trim().toLowerCase();
-            const list = q ? allBiteshipCouriers.filter(item => item.searchText.includes(q)) : allBiteshipCouriers;
-
-            if(list.length === 0) {
-                container.innerHTML = `<span style="color:#888; font-size:11px;">Kurir/layanan "${keyword}" tidak ditemukan.</span>`;
-                return;
-            }
-
-            container.innerHTML = list.map(item => {
-                const isChecked = checkedNow.includes(item.value.toLowerCase()) ? 'checked' : '';
-                return `<label><input type="checkbox" class="cat-checkbox ${type}CourierCb" value="${item.value}" ${isChecked}><span class="cat-label" style="font-size:10px; padding:6px 11px;">${item.label}</span></label>`;
-            }).join('');
-        }
-
-        function filterBiteshipCouriers(type) {
-            const searchInput = document.getElementById(type + 'CourierSearch');
-            renderBiteshipCourierOptions(type, searchInput ? searchInput.value : '');
-        }
-
-        function renderOriginAreasList(resultBox, areas, type) {
-            resultBox.innerHTML = areas.map(a => {
-                const fullText = [a.name, a.administrative_division_level_2_name, a.administrative_division_level_1_name]
-                    .filter(Boolean)
-                    .join(', ');
-                const safeName = fullText.replace(/'/g, "\'");
-                return `<div class="biteship-item" onclick="selectBiteshipOrigin('${a.id}', '${safeName}', '${type}')">${fullText}</div>`;
-            }).join('');
-        }
-
         function searchBiteshipOrigin(query, type) {
             const resultBox = document.getElementById(type + 'OriginResults');
-            const idInput = document.getElementById(type + 'OriginId');
-            const q = query.trim();
-            if (idInput) idInput.value = '';
-            if (q.length < 4) { resultBox.style.display = 'none'; return; }
-
-            const cacheKey = q.toLowerCase();
+            if(query.length < 3) { resultBox.style.display = 'none'; return; }
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(async () => {
-                resultBox.style.display = 'block';
-                if (adminOriginCache[cacheKey]) {
-                    renderOriginAreasList(resultBox, adminOriginCache[cacheKey], type);
-                    return;
-                }
-
-                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari area resmi di Biteship...</div>';
+                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di Biteship...</div>'; resultBox.style.display = 'block';
                 try {
-                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(q)}&type=single`, {
-                        headers: { 'Authorization': BITESHIP_KEY }
-                    });
+                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(query)}&type=single`, { headers: { 'Authorization': BITESHIP_KEY } });
                     const data = await res.json();
-                    if (res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
-                        adminOriginCache[cacheKey] = data.areas;
-                        renderOriginAreasList(resultBox, data.areas, type);
-                    } else {
-                        const detail = data.error || data.message || 'Area tidak ditemukan di Biteship. Coba kata kunci kecamatan/kode pos lain.';
-                        resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#f59e0b;">(${res.status}) ${detail}</div>`;
-                    }
-                } catch(e) {
-                    resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server Biteship.</div>';
-                }
+                    if(data.success && data.areas && data.areas.length > 0) {
+                        resultBox.innerHTML = data.areas.map(a => { let fullText = `${a.name}, ${a.administrative_division_level_2_name}, ${a.administrative_division_level_1_name}`; return `<div class="biteship-item" onclick="selectBiteshipOrigin('${a.id}', '${a.name.replace(/'/g, "\\'")}', '${type}')">${fullText}</div>`; }).join('');
+                    } else { resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#ef4444;">Kecamatan tidak ditemukan.</div>`; }
+                } catch(e) { resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server Biteship.</div>`; }
             }, 600);
         }
 
-        function selectBiteshipOrigin(id, shortName, type) {
-            document.getElementById(type + 'Origin').value = shortName;
-            document.getElementById(type + 'OriginId').value = id || '';
-            document.getElementById(type + 'OriginResults').style.display = 'none';
-        }
+        function selectBiteshipOrigin(id, shortName, type) { document.getElementById(type + 'Origin').value = shortName; document.getElementById(type + 'OriginId').value = id; document.getElementById(type + 'OriginResults').style.display = 'none'; }
 
         db.ref('ui_categories').on('value', snap => {
             const data = snap.val(); 
@@ -855,16 +665,14 @@
             const link = document.getElementById('pLink').value.trim(); 
             const origin = document.getElementById('pOrigin').value.trim();
             const originId = document.getElementById('pOriginId').value.trim();
-            const checkedCouriers = [...new Set(Array.from(document.querySelectorAll('.pCourierCb:checked')).map(cb => cb.value))].join(', ');
+            const checkedCouriers = Array.from(document.querySelectorAll('.pCourierCb:checked')).map(cb => cb.value).join(', ');
             const checkedCats = Array.from(document.querySelectorAll('.pCatCb:checked')).map(cb => cb.value);
             
             const sizeGuideText = document.getElementById('pSizeText').value.trim();
             const sizeGuideImgFile = document.getElementById('pSizeImg').files[0];
             
             if(checkedCats.length === 0) return alert("Pilih minimal 1 kategori!");
-            if(!name || !cost || !price || !stock || !origin || !originId || originId.startsWith('MANUAL') || !checkedCouriers || files.length===0) {
-                return alert("Lengkapi data wajib dan pilih Kota Asal dari dropdown Biteship!");
-            }
+            if(!name || !cost || !price || !stock || !origin || !originId || !checkedCouriers || files.length===0) return alert("Lengkapi data yang wajib!");
             
             document.getElementById('statusMessage').innerHTML = "<span style='color:white;'>Mengirim data ke Satelit ImgBB... ⏳</span>";
             
@@ -883,7 +691,7 @@
                 }
 
                 const newProductRef = db.ref('products').push();
-                let data = { name, desc, unit, sizes, colors, minOrder: parseInt(minOrder), maxOrder: parseInt(maxOrder), origin, originId, couriers: checkedCouriers, category: checkedCats.join(', '), cost: parseInt(cost), price: parseInt(price), stock: parseInt(stock), weight: 500, images: imgUrls, timestamp: Date.now(), isPopular: false };
+                let data = { name, desc, unit, sizes, colors, minOrder: parseInt(minOrder), maxOrder: parseInt(maxOrder), origin, originId, couriers: checkedCouriers, category: checkedCats.join(', '), cost: parseInt(cost), price: parseInt(price), stock: parseInt(stock), images: imgUrls, timestamp: Date.now(), isPopular: false };
                 
                 if(orig) data.originalPrice = parseInt(orig); 
                 if(link) data.link = link; 
@@ -893,10 +701,10 @@
                 await newProductRef.set(data);
                 
                 document.getElementById('statusMessage').innerHTML = "<span style='color:#4ade80;'>✅ Upload Produk & Size Guide Sukses! ⚡</span>"; 
-                ['pName','pDesc','pSizes','pColors','pMinOrder','pMaxOrder','pOrigin','pOriginId','pCourierSearch','pCost','pPrice','pStock','pOriginalPrice','pLink','pImages','pSizeText','pSizeImg','shopeeImportUrl'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value=''; }); 
-                const importStatusEl = document.getElementById('shopeeImportStatus'); if(importStatusEl) importStatusEl.textContent = '';
+                ['pName','pDesc','pSizes','pColors','pMinOrder','pMaxOrder','pOrigin','pOriginId','pCost','pPrice','pStock','pOriginalPrice','pLink','pImages','pSizeText','pSizeImg','shopeeImportUrl'].forEach(id=>document.getElementById(id).value=''); 
+                document.getElementById('importShopeeImage').checked = false;
+                document.getElementById('shopeeImportStatus').innerText = '';
                 document.querySelectorAll('.pCatCb, .pCourierCb').forEach(cb => cb.checked = false); 
-                renderBiteshipCourierOptions('p', '', []);
                 setTimeout(() => { document.getElementById('statusMessage').innerHTML = ""; }, 3000);
             } catch (error) {
                 document.getElementById('statusMessage').innerHTML = "<span style='color:#ef4444;'>❌ Gagal: " + error.message + "</span>";
@@ -905,17 +713,14 @@
 
         async function saveEditedProduct() {
             const checkedCats = Array.from(document.querySelectorAll('.eCatCb:checked')).map(cb => cb.value);
-            const checkedCouriers = [...new Set(Array.from(document.querySelectorAll('.eCourierCb:checked')).map(cb => cb.value))];
+            const checkedCouriers = Array.from(document.querySelectorAll('.eCourierCb:checked')).map(cb => cb.value);
             if(checkedCats.length === 0) return alert("Pilih minimal 1 kategori!");
             if(checkedCouriers.length === 0) return alert("Pilih minimal 1 kurir!");
             
             const originStr = document.getElementById('eOrigin').value.trim();
             const originIdStr = document.getElementById('eOriginId').value.trim();
-            if(!originStr || !originIdStr || originIdStr.startsWith('MANUAL')) {
-                return alert("Pilih Kota Asal dari dropdown Biteship terlebih dahulu!");
-            }
+            if(!originStr || !originIdStr) return alert("Pilih Kota Asal dari dropdown pencarian!");
 
-            const existingProd = adminProductsData[currentEditId] || {};
             let u = { 
                 name: document.getElementById('eName').value, desc: document.getElementById('eDesc').value.trim(), 
                 unit: document.getElementById('eUnit').value, sizes: document.getElementById('eSizes').value.trim() || 'All Size',
@@ -923,7 +728,6 @@
                 minOrder: parseInt(document.getElementById('eMinOrder').value) || 1, maxOrder: parseInt(document.getElementById('eMaxOrder').value) || 9999,
                 origin: originStr, originId: originIdStr, couriers: checkedCouriers.join(', '), category: checkedCats.join(', '), 
                 cost: parseInt(document.getElementById('eCost').value), price: parseInt(document.getElementById('ePrice').value), stock: parseInt(document.getElementById('eStock').value),
-                weight: Number(existingProd.weight) || 500,
                 sizeText: document.getElementById('eSizeText').value.trim() 
             };
             
@@ -992,10 +796,8 @@
             currentEditId = id; let p = adminProductsData[id]; 
             document.getElementById('eName').value = p.name || ''; document.getElementById('eDesc').value = p.desc || ''; document.getElementById('eUnit').value = p.unit || 'pcs'; document.getElementById('eSizes').value = p.sizes || 'All Size'; document.getElementById('eColors').value = p.colors || ''; document.getElementById('eMinOrder').value = p.minOrder || ''; document.getElementById('eMaxOrder').value = p.maxOrder || ''; document.getElementById('eCost').value = p.cost || ''; document.getElementById('ePrice').value = p.price || ''; document.getElementById('eStock').value = p.stock || ''; document.getElementById('eOriginalPrice').value = p.originalPrice || ''; document.getElementById('eOrigin').value = p.origin || ''; document.getElementById('eOriginId').value = p.originId || ''; document.getElementById('eLink').value = p.link || '';
             document.getElementById('eSizeText').value = p.sizeText || ''; document.getElementById('eSizeImg').value = '';
-            const eSearchEl = document.getElementById('eCourierSearch'); if(eSearchEl) eSearchEl.value = '';
             document.querySelectorAll('.eCatCb').forEach(cb => { cb.checked = p.category ? p.category.includes(cb.value) : false; });
-            let courArr = p.couriers ? p.couriers.split(',').map(s=>s.trim()) : [];
-            renderBiteshipCourierOptions('e', '', courArr);
+            document.querySelectorAll('.eCourierCb').forEach(cb => { let courArr = p.couriers ? p.couriers.toLowerCase().split(',').map(s=>s.trim()) : []; cb.checked = courArr.includes(cb.value.toLowerCase()); });
             document.getElementById('editModal').style.display='flex'; 
         }
 
@@ -1010,13 +812,22 @@
 
         function fetchDataSuper() { db.ref('orders').on('value', snap => { allOrdersData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; renderOrdersTab(); loadFinanceReport(); }); db.ref('expenses').on('value', snap => { allExpensesData = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; loadFinanceReport(); }); }
 
+        function updateStatus(orderId, newStatus) {
+            if(!orderId || !newStatus) return;
+            db.ref('orders/' + orderId).update({ status: newStatus }).then(() => {
+                alert('Status pesanan diperbarui menjadi: ' + newStatus);
+            }).catch(err => {
+                alert('Gagal memperbarui status: ' + err.message);
+            });
+        }
+
         function renderOrdersTab() {
             const list = document.getElementById('ordersList'); if(allOrdersData.length === 0) return list.innerHTML = '<p style="color:#aaa; text-align:center;">Belum ada pesanan.</p>';
             const searchQuery = (document.getElementById('searchOrder') ? document.getElementById('searchOrder').value.toLowerCase() : ''); const statusFilter = (document.getElementById('filterOrderStatus') ? document.getElementById('filterOrderStatus').value : 'ALL');
             let validPaidOrders = allOrdersData.filter(o => o.status === 'PAID' || o.status === 'SHIPPED');
             let filteredOrders = validPaidOrders.filter(o => { let matchStatus = (statusFilter === 'ALL') || (o.status === statusFilter); let matchSearch = true; if(searchQuery) { let inv = (o.invoice_no || '').toLowerCase(); let custName = (o.customer && o.customer.name ? o.customer.name : '').toLowerCase(); matchSearch = inv.includes(searchQuery) || custName.includes(searchQuery); } return matchStatus && matchSearch; });
             if(filteredOrders.length === 0) { return list.innerHTML = '<p style="color:#aaa; text-align:center; padding-top:20px;">Pesanan Lunas tidak ditemukan.</p>'; }
-            list.innerHTML = filteredOrders.sort((a,b)=>b.timestamp-a.timestamp).map(o => {
+            list.innerHTML = filteredOrders.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).map(o => {
                 let itemsArray = o.items || [];
                 let itemsHtml = itemsArray.map(i => { let imgUrl = i.images ? i.images[0] : (i.image ? i.image : 'https://via.placeholder.com/45'); let supplierLinkHtml = i.link ? `<a href="${i.link}" target="_blank" style="display:inline-block; margin-top:3px; font-size:9px; background:#4ade80; color:black; padding:3px 6px; border-radius:4px; text-decoration:none; font-weight:bold;">🛒 Checkout di Supplier</a>` : ''; let kurirInfo = i.origin ? `<br><span style="color:#f59e0b; font-size:10px;">(Asal: ${i.origin})</span>` : ''; let price = i.price || 0; let qty = i.qty || 1; return `<div class="item-row"><img src="${imgUrl}" class="item-img"><div style="flex:1;"><div style="font-size:12px; font-weight:bold; color:#fff;">${i.name || 'Produk'} ${kurirInfo}</div><div style="font-size:10px; color:#888;">${qty}x @ Rp ${price.toLocaleString('id-ID')} <br> ${supplierLinkHtml}</div></div><div style="font-size:12px; font-weight:bold; color:#4ade80;">Rp ${(price * qty).toLocaleString('id-ID')}</div></div>`; }).join('');
                 let shipCost = o.shippingCost || 0; let ongkirHtml = shipCost ? `<div style="display:flex; justify-content:space-between; padding:8px 12px; background:#111; border-top:1px dashed #333; align-items:center;"><span style="font-size:11px; color:#888;">Ongkos Kirim (${o.courier || '-'})</span><b style="color:#fff; font-size:13px;">Rp ${shipCost.toLocaleString('id-ID')}</b></div>` : '';
@@ -1027,14 +838,14 @@
 
         function kirimPesanan(orderId) { const resiVal = document.getElementById('resi-' + orderId).value.trim(); if(!resiVal) return alert("Wajib masukkan Nomor Resi sebelum mengirim pesanan!"); db.ref('orders/' + orderId).update({ status: 'SHIPPED', resi: resiVal }).then(() => alert('Pesanan Berhasil Dikirim dengan Resi: ' + resiVal)); }
 
-        function setFinanceFilter(type) { currentFinFilter = type; ['hari','bulan','tahun','semua'].forEach(t => document.getElementById('f-'+t).className = (t === type) ? 'btn-filter active' : 'btn-filter'); if(type === 'custom') { customFinDate = document.getElementById('f-custom').value; document.querySelectorAll('.btn-filter').forEach(el => el.classList.remove('active')); } else { document.getElementById('f-custom').value = ''; } let labelText = { 'hari': 'Hari Ini', 'bulan': 'Bulan Ini', 'tahun': 'Tahun Ini', 'semua': 'Semua Waktu', 'custom': customFinDate }[type]; document.getElementById('docPeriodeText').innerText = labelText.toUpperCase(); loadFinanceReport(); }
-        function matchDateLogic(timestamp) { if(currentFinFilter === 'semua') return true; let d = new Date(timestamp); let now = new Date(); if(currentFinFilter === 'hari') return d.getDate()===now.getDate() && d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'bulan') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'tahun') return d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'custom') { let [y,m,day] = customFinDate.split('-'); return d.getDate()===parseInt(day) && d.getMonth()+1===parseInt(m) && d.getFullYear()===parseInt(y); } return true; }
+        function setFinanceFilter(type) { currentFinFilter = type; ['hari','bulan','tahun','semua'].forEach(t => document.getElementById('f-'+t).className = (t === type) ? 'btn-filter active' : 'btn-filter'); if(type === 'custom') { customFinDate = document.getElementById('f-custom').value; document.querySelectorAll('.btn-filter').forEach(el => el.classList.remove('active')); } else { document.getElementById('f-custom').value = ''; } let labelText = { 'hari': 'Hari Ini', 'bulan': 'Bulan Ini', 'tahun': 'Tahun Ini', 'semua': 'Semua Waktu', 'custom': customFinDate || 'Tanggal Custom' }[type]; document.getElementById('docPeriodeText').innerText = labelText.toUpperCase(); loadFinanceReport(); }
+        function matchDateLogic(timestamp) { if(currentFinFilter === 'semua') return true; if(!timestamp) return false; let d = new Date(timestamp); let now = new Date(); if(currentFinFilter === 'hari') return d.getDate()===now.getDate() && d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'bulan') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'tahun') return d.getFullYear()===now.getFullYear(); if(currentFinFilter === 'custom') { if(!customFinDate) return true; let [y,m,day] = customFinDate.split('-'); return d.getDate()===parseInt(day) && d.getMonth()+1===parseInt(m) && d.getFullYear()===parseInt(y); } return true; }
 
         function loadFinanceReport() {
             const validOrders = allOrdersData.filter(o => matchDateLogic(o.timestamp) && (o.status === 'PAID' || o.status === 'SHIPPED')); const validExpenses = allExpensesData.filter(e => matchDateLogic(e.timestamp));
             let tOmzet = 0, tHPP = 0, tExpense = 0; let itemAnalytics = {}; let chartData = {}; let docSalesHTML = '';
-            validOrders.forEach(o => { tOmzet += o.total; let dStr = new Date(o.timestamp).toLocaleString('id-ID', {day:'2-digit', month:'short'}); let tStr = new Date(o.timestamp).toLocaleString('id-ID', {hour:'2-digit', minute:'2-digit'}); let key = (currentFinFilter === 'hari' || currentFinFilter === 'custom') ? tStr : dStr; chartData[key] = (chartData[key] || 0) + o.total; let hppOrder = 0; o.items.forEach(i => { let cost = i.cost || 0; hppOrder += (cost * i.qty); itemAnalytics[i.name] = itemAnalytics[i.name] || { qty:0, total:0 }; itemAnalytics[i.name].qty += i.qty; itemAnalytics[i.name].total += (i.price * i.qty); }); tHPP += hppOrder; docSalesHTML += `<tr><td>${dStr} ${tStr}</td><td><b>${o.invoice_no}</b></td><td style="text-align:center;">${o.items.length} Item</td><td style="text-align:right;">${hppOrder.toLocaleString('id-ID')}</td><td style="text-align:right; font-weight:bold;">${o.total.toLocaleString('id-ID')}</td></tr>`; });
-            let expUIHtml = '', docExpHtml = ''; validExpenses.forEach(e => { tExpense += e.amount; let t = new Date(e.timestamp).toLocaleString('id-ID'); expUIHtml += `<tr><td>${e.desc}</td><td style="text-align:right; color:#ef4444;">Rp ${e.amount.toLocaleString('id-ID')}</td></tr>`; docExpHtml += `<tr><td>${t}</td><td>${e.desc}</td><td style="text-align:right;">Rp ${e.amount.toLocaleString('id-ID')}</td></tr>`; });
+            validOrders.forEach(o => { let orderTotal = o.total || 0; tOmzet += orderTotal; let ts = o.timestamp || Date.now(); let dStr = new Date(ts).toLocaleString('id-ID', {day:'2-digit', month:'short'}); let tStr = new Date(ts).toLocaleString('id-ID', {hour:'2-digit', minute:'2-digit'}); let key = (currentFinFilter === 'hari' || currentFinFilter === 'custom') ? tStr : dStr; chartData[key] = (chartData[key] || 0) + orderTotal; let hppOrder = 0; let items = o.items || []; items.forEach(i => { let cost = i.cost || 0; let qty = i.qty || 1; let price = i.price || 0; hppOrder += (cost * qty); itemAnalytics[i.name] = itemAnalytics[i.name] || { qty:0, total:0 }; itemAnalytics[i.name].qty += qty; itemAnalytics[i.name].total += (price * qty); }); tHPP += hppOrder; docSalesHTML += `<tr><td>${dStr} ${tStr}</td><td><b>${o.invoice_no || '-'}</b></td><td style="text-align:center;">${items.length} Item</td><td style="text-align:right;">${hppOrder.toLocaleString('id-ID')}</td><td style="text-align:right; font-weight:bold;">${orderTotal.toLocaleString('id-ID')}</td></tr>`; });
+            let expUIHtml = '', docExpHtml = ''; validExpenses.forEach(e => { let amt = e.amount || 0; tExpense += amt; let t = new Date(e.timestamp || Date.now()).toLocaleString('id-ID'); expUIHtml += `<tr><td>${e.desc || '-'}</td><td style="text-align:right; color:#ef4444;">Rp ${amt.toLocaleString('id-ID')}</td></tr>`; docExpHtml += `<tr><td>${t}</td><td>${e.desc || '-'}</td><td style="text-align:right;">Rp ${amt.toLocaleString('id-ID')}</td></tr>`; });
             let tMargin = tOmzet - tHPP; let tNet = tMargin - tExpense;
             document.getElementById('uiOmzet').innerText = `Rp ${tOmzet.toLocaleString('id-ID')}`; document.getElementById('uiMargin').innerText = `Rp ${tMargin.toLocaleString('id-ID')}`; document.getElementById('uiExpense').innerText = `Rp ${tExpense.toLocaleString('id-ID')}`; document.getElementById('uiNet').innerText = `Rp ${tNet.toLocaleString('id-ID')}`;
             let sortedItems = Object.keys(itemAnalytics).map(k => ({name:k, ...itemAnalytics[k]})).sort((a,b) => b.qty - a.qty); document.getElementById('uiTopItems').innerHTML = sortedItems.length ? sortedItems.map(i => `<tr><td><b>${i.name}</b></td><td style="text-align:center;">${i.qty}</td><td style="text-align:right; color:#4ade80;">Rp ${i.total.toLocaleString('id-ID')}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;">Belum ada penjualan Lunas.</td></tr>`; document.getElementById('uiExpenseList').innerHTML = expUIHtml || `<tr><td colspan="2" style="text-align:center;">Tidak ada pengeluaran.</td></tr>`;
