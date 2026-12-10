@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <title>GANKETI | Authentic Streetwear</title>
+    <title>GANKETI | Authentic Original Collection</title>
     <meta name="description" content="GANKETI represents modern elegance, authentic fashion, and timeless style">
     <link rel="icon" href="ganketiweb.png" type="image/png">
     
@@ -133,7 +133,7 @@
         .saved-address-card:hover { border-color: #3b82f6; }
         .saved-address-card.active { border-color: #4ade80; background: rgba(74, 222, 128, 0.05); }
         .payment-method-card { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; border: 1px solid #333; padding: 15px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s;}
-        .payment-method-card:hover, .payment-method-card.selected { border-color: var(--primary); background: rgba(255,255,255,0.05); }
+        .payment-method-card:hover { border-color: var(--primary); }
         .courier-card { display: flex; justify-content: space-between; align-items: center; background: #111; border: 1px solid #333; padding: 12px; border-radius: 6px; margin-bottom: 8px; cursor: pointer;}
         .courier-card:hover { border-color: #f59e0b; }
 
@@ -176,11 +176,13 @@
         .newsletter input { width: 100%; max-width: 300px; padding: 12px; background: #111; border: 1px solid #333; color: white; border-radius: 4px; margin-bottom: 10px; outline: none;}
         .newsletter button { background: var(--primary); color: var(--bg); padding: 12px 20px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;}
 
+        /* 🔥 CSS TABS TRACK ORDER 🔥 */
         .history-tabs { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; scrollbar-width: none;}
         .history-tabs::-webkit-scrollbar { display: none; }
         .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
         .h-tab-btn.active { background: #222; color: var(--primary); }
 
+        /* 🔥 SCROLLING TRUST BANNER 🔥 */
         .trust-marquee { background: #0a0a0a; border-top: 1px solid #222; padding: 25px 0; overflow: hidden; position: relative; width: 100%; white-space: nowrap; display: flex; align-items: center; }
         .trust-track { display: inline-flex; animation: marqueeScroll 30s linear infinite; width: max-content; }
         .trust-track:hover { animation-play-state: paused; }
@@ -188,6 +190,7 @@
         .trust-track img:hover { filter: grayscale(0%) brightness(100%) opacity(1); transform: scale(1.1); }
         @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
+        /* 🔥 SKELETON LOADING ALA SHOPEE/TOKOPEDIA 🔥 */
         .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; animation: pulseSkel 1.5s infinite; aspect-ratio: auto; }
         .skel-img { width: 100%; aspect-ratio: 1/1; background: #1a1a1a; }
         .skel-info { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
@@ -256,7 +259,7 @@
                     <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">🛡️ MASTERCARD ID CHECK</span>
                 </div>
             </div>
-        </div>
+            </div>
     </div>
 
     <header>
@@ -278,8 +281,8 @@
         <div class="carousel-track" id="carouselTrack"></div>
         <div class="carousel-overlay"></div>
         <div class="hero-content">
-            <h1 id="heroTitle">Authentic Streetwear</h1>
-            <p id="heroSub">Premium Original Collection. Est. 2026</p>
+            <h1 id="heroTitle">Authentic Products</h1>
+            <p id="heroSub">Premium Original Collection. Est. 2020</p>
         </div>
         <div class="carousel-dots" id="carouselDots"></div>
     </div>
@@ -687,7 +690,7 @@
             auth.signInWithPopup(provider).then((result) => { 
                 closeModal(); showToast(`Welcome, ${result.user.displayName}!`, 'success'); 
                 if(isCheckoutPending) { isCheckoutPending = false; goToShipping(); }
-            }).catch(err => { showToast("Login Failed: " + err.message, "error"); });
+            }).catch(err => { showToast("Login Failed: " + err.message, 'error'); });
         }
 
         function executeLogout() { auth.signOut().then(() => { closeModal(); showToast("Signed out successfully.", 'info'); }); }
@@ -764,14 +767,8 @@
 
         db.ref('products').on('value', (snapshot) => {
             const data = snapshot.val(); const grid = document.getElementById('productGrid');
-            if(!data) {
-                grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-dim);">Catalogue is empty.</p>';
-                document.getElementById('productCountUi').innerText = '0';
-                document.getElementById('popularContainer').style.display = 'none';
-                return;
-            }
+            if(!data) { grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-dim);">Catalogue is empty.</p>'; document.getElementById('productCountUi').innerText = '0'; return; }
             globalProducts = Object.keys(data).map(key => ({ id: key, ...data[key] }));
-            renderPopularProducts();
             renderProducts();
 
             const urlParams = new URLSearchParams(window.location.search);
@@ -791,21 +788,6 @@
                 window.location.replace('product.html?id=' + itemId);
             }
         });
-
-        function renderPopularProducts() {
-            const popContainer = document.getElementById('popularContainer');
-            const popGrid = document.getElementById('popularGrid');
-            if(!popContainer || !popGrid) return;
-
-            const popularItems = globalProducts.filter(p => p.trending === true || p.popular === true).slice(0, 4);
-            if(popularItems.length === 0) {
-                popContainer.style.display = 'none';
-                return;
-            }
-
-            popContainer.style.display = 'block';
-            popGrid.innerHTML = popularItems.map(p => createProductCard(p)).join('');
-        }
 
         function filterCategory(cat) { 
             activeCategory = cat; 
@@ -923,6 +905,9 @@
             infoBox.innerHTML = content;
             infoBox.style.display = 'block';
             document.getElementById('mainModal').style.display = 'flex';
+        }
+
+        function openPreview(id) {
         }
 
         function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0); }
@@ -1216,11 +1201,6 @@
             pendingOrderData.total = grandTotal;
         }
 
-        function selectPaymentMethod(el) {
-            document.querySelectorAll('#paymentArea .payment-method-card').forEach(card => card.classList.remove('selected'));
-            if(el) el.classList.add('selected');
-        }
-
         function goToPayment() {
             if(!pendingOrderData.shippingCost) return alert("Pilih jasa pengiriman dulu!");
             hideAllAreas();
@@ -1484,7 +1464,7 @@
             }
         }
 
-        function downloadInvoice(invNo) {
+                        function downloadInvoice(invNo) {
             const order = globalUserOrders.find(o => o.invoice_no === invNo);
             if(!order) return showToast("Data pesanan tidak ditemukan", "error");
 
@@ -1594,18 +1574,21 @@
                 </html>
             `;
 
+            // BIKIN LAYAR RAHASIA (IFRAME)
             let iframe = document.createElement('iframe');
             iframe.style.position = 'absolute';
-            iframe.style.width = '850px';
+            iframe.style.width = '850px'; // Paksa lebar 850px
             iframe.style.height = '1200px'; 
-            iframe.style.left = '-10000px';
+            iframe.style.left = '-10000px'; // Umpetin jauh banget
             iframe.style.top = '0';
             document.body.appendChild(iframe);
 
+            // Masukin HTML lu ke dalem layar rahasia itu
             iframe.contentWindow.document.open();
             iframe.contentWindow.document.write(invoiceHTML);
             iframe.contentWindow.document.close();
 
+            // Kasih napas setengah detik biar iframe kelar nggambar
             setTimeout(() => {
                 let elementToPrint = iframe.contentWindow.document.getElementById('realPrintArea');
 
@@ -1617,9 +1600,10 @@
                   jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 };
 
+                // Potret layarnya
                 html2pdf().set(opt).from(elementToPrint).save().then(() => {
                     showToast("Tagihan berhasil diunduh! ✅", "success");
-                    document.body.removeChild(iframe);
+                    document.body.removeChild(iframe); // Buang iframe-nya
                 });
             }, 500); 
         }
