@@ -534,6 +534,49 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth(); const db = firebase.database();
 
+        const TELEGRAM_BOT_TOKEN = '9109335460:AAEf9F7ny-U-tun0DTtAXyJNhCZS3TlgZH0';
+        const TELEGRAM_CHAT_ID = '7326570152';
+
+        async function kirimNotifCheckoutTelegram(orderData) {
+            if (!orderData) return;
+            const itemsList = Array.isArray(orderData.items) && orderData.items.length > 0
+                ? orderData.items.map(i => `• ${i.name || 'Produk'} (${i.qty || 1}x) - Rp ${Number((i.price || 0) * (i.qty || 1)).toLocaleString('id-ID')}`).join('\n')
+                : '-';
+
+            const statusLabel = (!orderData.status || orderData.status === 'UNPAID')
+                ? '⏳ <b>CHECKOUT BARU (PEMBAYARAN TERTUNDA / UNPAID)</b>'
+                : `🛒 <b>CHECKOUT BARU (${orderData.status})</b>`;
+
+            const pesan =
+                `${statusLabel}\n` +
+                `Invoice: <b>${orderData.invoice_no || '-'}</b>\n` +
+                `Pembeli: ${orderData.customer?.name || '-'}\n` +
+                `No. WA: ${orderData.customer?.phone || '-'}\n` +
+                `Alamat: ${orderData.customer?.address || '-'}\n` +
+                `Kurir: ${orderData.courier || '-'}\n` +
+                `Item:\n${itemsList}\n` +
+                `Ongkir: Rp ${Number(orderData.shippingCost || 0).toLocaleString('id-ID')}\n` +
+                `Total: <b>Rp ${Number(orderData.total || 0).toLocaleString('id-ID')}</b>`;
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: pesan,
+                        parse_mode: 'HTML'
+                    })
+                });
+                const json = await res.json();
+                if (!json.ok) {
+                    console.error('Telegram API error:', json.description);
+                }
+            } catch (err) {
+                console.error('Gagal kirim notif Telegram saat checkout:', err);
+            }
+        }
+
         localStorage.removeItem('ganketiCart');
         localStorage.removeItem('ganketiAddresses');
 
@@ -1498,7 +1541,7 @@
                 const midtransData = await res.json();
                 
                 if(midtransData.token) {
-                    await newOrderRef.set({ 
+                    const savedOrderPayload = {
                         invoice_no: invoiceNumber, 
                         date: orderDate, 
                         customer: pendingOrderData.customer, 
@@ -1508,8 +1551,11 @@
                         total: pendingOrderData.total, 
                         status: "UNPAID", 
                         payment_token: midtransData.token,
-                        timestamp: Date.now() 
-                    });
+                        timestamp: Date.now()
+                    };
+
+                    await newOrderRef.set(savedOrderPayload);
+                    await kirimNotifCheckoutTelegram(savedOrderPayload);
 
                     const keysToRemove = new Set(pendingOrderData.checkedOutKeys || []);
                     cart = normalizeCartList(cart).filter(item => !keysToRemove.has(item._cartKey));
