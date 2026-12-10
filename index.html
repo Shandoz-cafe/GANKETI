@@ -3,486 +3,1627 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GANKETI | Official Store</title>
+    
+    <title>GANKETI | Authentic Streetwear</title>
+    <meta name="description" content="GANKETI represents modern elegance, authentic fashion, and timeless style">
     <link rel="icon" href="ganketiweb.png" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <script type="text/javascript" src="https://app.midtrans.com/snap/snap.js" data-client-key="Mid-client-21w08nM6wK0Z6F8E"></script>
+    
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ganketi.store/">
+    <meta property="og:title" content="GANKETI | Authentic Streetwear">
+    <meta property="og:description" content="GANKETI represents modern elegance, authentic fashion, and timeless style">
+    <meta property="og:image" content="https://ganketi.store/ganketiweb.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://app.midtrans.com/snap/snap.js" data-client-key="Mid-client-ci-M4QXxtek0TsyV"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+       
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; outline: none; }
-        body { background-color: #ffffff; color: #111111; overflow-x: hidden; padding-bottom: 80px; }
+        :root { --bg: #050505; --surface: #121212; --primary: #ffffff; --text: #e5e5e5; --text-dim: #888888; --border: #262626; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden;}
 
-        header { background-color: #ffffff; padding: 15px 4%; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #f0f0f0; }
-        .top-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-        .brand-logo { display: flex; align-items: center; text-decoration: none; cursor: pointer; }
-        .brand-logo img { height: 32px; width: auto; object-fit: contain; display: block; }
-        .search-bar { flex: 1; max-width: 600px; position: relative; }
-        .search-bar input { width: 100%; background: #f3f4f6; border: none; padding: 10px 15px; border-radius: 8px; font-size: 12px; color: #333; transition: 0.2s; }
-        .search-bar input:focus { background: #e5e7eb; }
-        .header-icons { display: flex; align-items: center; gap: 18px; }
-        .icon-btn { position: relative; cursor: pointer; font-size: 20px; background: none; border: none; color: #111; }
-        .cart-badge { position: absolute; top: -6px; right: -8px; background: #111111; color: white; font-size: 9px; font-weight: 700; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        header { background: var(--bg); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .head-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; padding: 12px 20px; gap: 15px;} 
+        .hamburger-btn { background: none; border: none; color: var(--primary); font-size: 24px; cursor: pointer; display: flex; align-items: center; padding: 0; margin: 0;}
+        .logo { cursor: pointer; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; display: flex; justify-content: center; align-items: center;}
+        .logo img { max-height: 35px; width: auto; object-fit: contain; mix-blend-mode: screen; } 
+        
+        .nav-icons { display: flex; gap: 15px; align-items: center; justify-content: flex-end;}
+        .icon-btn { background: none; border: none; color: var(--text); font-size: 18px; font-weight: 600; cursor: pointer; display: flex; align-items: center; position: relative;}
+        .cart-badge { position: absolute; top: -5px; right: -10px; background: #ef4444; color: white; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 20px; }
+        
+        .search-container { padding: 0 20px; margin-top: 5px; }
+        .search-box { width: 100%; padding: 10px 15px; background: #1a1a1a; border: 1px solid #333; border-radius: 4px; color: white; outline: none; font-family: 'Inter'; font-size: 13px; }
+        .search-box:focus { border-color: var(--primary); }
 
-        .hero-wrapper { position: relative; width: 100%; max-width: 1200px; margin: 15px auto 25px auto; padding: 0 4%; }
-        .hero-banner { width: 100%; height: 220px; border-radius: 16px; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.08); background: #111; }
-        .banner-slide { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease-in-out; }
-        .banner-slide.active { opacity: 1; }
-        .banner-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: 0.3s; }
-        .dot.active { background: white; width: 20px; border-radius: 4px; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 999; display: none; backdrop-filter: blur(2px); }
+        .sidebar { position: fixed; top: 0; left: -100%; width: 85%; max-width: 320px; height: 100%; background: rgba(18, 18, 18, 0.95); backdrop-filter: blur(10px); z-index: 1000; transition: 0.3s ease-in-out; display: flex; flex-direction: column; overflow-y: auto; border-right: 1px solid #333;}
+        .sidebar.active { left: 0; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .sidebar-close { font-size: 26px; color: #fff; cursor: pointer; line-height: 1; }
+        
+        .sidebar-content { flex: 1; display: flex; flex-direction: column; padding-bottom: 30px;}
+        .sidebar-item { padding: 18px 20px; color: #fff; font-size: 13px; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s;}
+        .sidebar-item:hover { background: rgba(255,255,255,0.05); }
+        .sidebar-item-sub { padding: 18px 20px; color: #ccc; font-size: 13px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s;}
+        .sidebar-item-sub:hover { background: rgba(255,255,255,0.05); color: #fff;}
+        
+        .sub-menu { display: none; background: rgba(10, 10, 10, 0.5); border-bottom: 1px solid #333; }
+        .sub-item { padding: 15px 20px 15px 40px; color: #aaa; font-size: 12px; cursor: pointer; transition: 0.2s;}
+        .sub-item:hover { background: rgba(255,255,255,0.05); color: #fff; font-weight: bold;}
+        .sidebar-divider { height: 8px; background: #0a0a0a; border-top: 1px solid #222; border-bottom: 1px solid #222;}
 
-        .category-rail-wrapper { padding: 10px 4% 20px 4%; max-width: 1200px; margin: 0 auto; }
-        .category-rail { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-        .category-rail::-webkit-scrollbar { display: none; }
-        .cat-item { display: flex; flex-direction: column; align-items: center; min-width: 70px; cursor: pointer; text-align: center; transition: 0.2s; }
-        .cat-item:hover { transform: translateY(-3px); }
-        .cat-icon-circle { width: 56px; height: 56px; border-radius: 50%; background: #f8f9fa; border: 1px solid #ececec; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 22px; overflow: hidden; }
-        .cat-icon-circle img { width: 100%; height: 100%; object-fit: cover; }
-        .cat-name { font-size: 11px; font-weight: 500; color: #333; line-height: 1.2; }
-        .cat-item.active .cat-icon-circle { border: 2px solid #111111; background: #111111; }
-        .cat-item.active .cat-name { font-weight: 700; color: #111111; }
+        .icon-nav-container { display: flex; gap: 15px; padding: 10px 20px 20px 20px; overflow-x: auto; scrollbar-width: none; align-items: flex-start;}
+        .icon-nav-container::-webkit-scrollbar { display: none; }
+        .icon-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 60px; max-width: 80px; cursor: pointer; }
+        .icon-circle { width: 50px; height: 50px; border-radius: 50%; background: #1a1a1a; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px solid #333; transition: 0.3s; flex-shrink: 0;}
+        .icon-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .icon-text { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--text-dim); text-align: center; white-space: normal; line-height: 1.2; word-wrap: break-word;}
+        .icon-item:hover .icon-circle { border-color: var(--primary); transform: scale(1.05); }
+        .icon-item.active .icon-circle { border-color: var(--primary); }
+        .icon-item.active .icon-text { color: var(--primary); }
 
-        .featured-section { max-width: 1200px; margin: 10px auto 30px auto; padding: 0 4%; }
-        .section-header-sm { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .section-header-sm h3 { font-size: 16px; font-weight: 800; color: #111; letter-spacing: 0.5px; text-transform: uppercase; }
-        .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .featured-card { position: relative; height: 180px; border-radius: 12px; overflow: hidden; cursor: pointer; background: #222; }
-        .featured-card img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); transition: 0.4s; }
-        .featured-card:hover img { transform: scale(1.05); filter: brightness(0.6); }
-        .featured-label { position: absolute; bottom: 15px; left: 15px; color: white; font-weight: 800; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .promo-hero { position: relative; width: 100%; height: 35vh; overflow: hidden; background: #111; display: flex; align-items: center; justify-content: center; text-align: center;}
+        .carousel-track { display: flex; position: absolute; top:0; left:0; width: 100%; height: 100%; transition: transform 0.5s ease-in-out; z-index: 1; }
+        .carousel-slide { min-width: 100%; height: 100%; position: relative; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; }
+        .carousel-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.6), var(--bg)); z-index: 2; pointer-events: none; }
+        .hero-content { position: relative; z-index: 3; padding: 0 20px; pointer-events: none; }
+        .hero-content h1 { font-family: 'Oswald', sans-serif; font-size: 32px; letter-spacing: 2px; color: var(--primary); text-transform: uppercase; margin-bottom: 5px; text-shadow: 2px 2px 10px rgba(0,0,0,0.8);}
+        .hero-content p { color: #ddd; font-size: 13px; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); }
+        .carousel-dots { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 4; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: 0.3s; cursor: pointer; }
+        .dot.active { background: white; width: 18px; border-radius: 4px; }
 
-        .catalog-section { max-width: 1200px; margin: 20px auto; padding: 0 4%; }
-        .catalog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .catalog-header h2 { font-size: 18px; font-weight: 700; color: #111; }
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 15px; }
+        .featured-section { padding: 20px 20px 10px 20px; }
+        .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .f-card { position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 4px; overflow: hidden; cursor: pointer; background: #222; }
+        .f-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .f-card:hover img { transform: scale(1.05); }
+        .f-overlay { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 85%; text-align: center;}
+        .f-title { display: block; background: #e5e0d8; color: #000; font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: bold; padding: 5px 0; border-radius: 2px; letter-spacing: 1px; box-shadow: 0 4px 6px rgba(0,0,0,0.5);}
 
-        .product-card { background: #fff; border-radius: 10px; border: 1px solid #f0f0f0; overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; position: relative; cursor: pointer; }
-        .product-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.06); border-color: #e0e0e0; }
-        .product-img-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f8f9fa; overflow: hidden; }
-        .product-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-        .tag-badge { position: absolute; top: 8px; left: 8px; background: #111; color: white; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; }
-        .product-info { padding: 12px; display: flex; flex-direction: column; flex: 1; }
-        .product-category { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 3px; }
-        .product-title { font-size: 13px; font-weight: 600; color: #222; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 36px; }
-        .price-wrapper { margin-top: auto; }
-        .original-price { font-size: 10px; color: #999; text-decoration: line-through; display: block; }
-        .current-price { font-size: 14px; font-weight: 700; color: #111111; }
-        .btn-add-sm { width: 100%; margin-top: 10px; padding: 8px; border-radius: 6px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
-        .btn-add-sm:hover, .product-card:hover .btn-add-sm { background: #111111; color: white; }
+        .sort-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 15px 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px;}
+        .sort-info { font-size: 12px; color: var(--text-dim); }
+        .sort-select { background: transparent; color: white; border: 1px solid #333; padding: 5px 10px; border-radius: 4px; font-size: 12px; outline: none; font-family: 'Inter'; cursor: pointer;}
+        .sort-select option { background: #111; color: white; }
 
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #ffffff; border-top: 1px solid #ececec; display: flex; justify-content: space-around; padding: 10px 0; z-index: 90; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #888; font-size: 10px; font-weight: 500; cursor: pointer; }
-        .nav-item.active { color: #111111; font-weight: 700; }
-        .nav-item span.icon { font-size: 18px; margin-bottom: 3px; }
+        .container { padding: 0 20px 30px 20px; max-width: 1200px; margin: 0 auto; min-height: 40vh; }
+        .section-title { font-family: 'Oswald', sans-serif; font-size: 20px; letter-spacing: 1px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; display:flex; justify-content: space-between; align-items:center;}
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .card { background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; text-decoration: none;}
+        .img-box { width: 100%; aspect-ratio: 1 / 1; background: #1a1a1a; position: relative; overflow: hidden; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover .img-box img { transform: scale(1.05); }
+        
+        .img-hover { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.5s ease; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+        .card:hover .img-hover { opacity: 1; }
 
-        .drawer-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 999; justify-content: flex-end; backdrop-filter: blur(2px); }
-        .drawer { background: #ffffff; width: 100%; max-width: 420px; height: 100%; padding: 25px; display: flex; flex-direction: column; color: #111; }
-        .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px; }
-        .cart-items { flex: 1; overflow-y: auto; }
-        .cart-item { display: flex; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #f5f5f5; align-items: center; }
-        .cart-item img { width: 55px; height: 55px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
-        .qty-btn { background: #eee; color: #111; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 11px; color: #666; margin-bottom: 4px; font-weight: 600; }
-        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; background: #fafafa; }
-        .btn-checkout { width: 100%; padding: 14px; background: #111111; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .badge { position: absolute; top: 10px; left: 10px; background: var(--primary); color: var(--bg); font-size: 10px; font-weight: 800; padding: 4px 8px; text-transform: uppercase; border-radius: 2px;}
+        .info { padding: 15px; display: flex; flex-direction: column; flex-grow: 1; }
+        .cat { font-size: 9px; color: var(--bg); background: var(--text-dim); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; font-weight: bold; align-self: flex-start;}
+        .name { font-size: 14px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; color: var(--primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .price { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 16px; margin-top: auto; color: var(--primary); display: flex; flex-direction: column; }
+        .price-strike { font-family: 'Inter', sans-serif; font-size: 11px; text-decoration: line-through; color: #ef4444; font-weight: 400; margin-bottom: 2px;}
 
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
-        .modal-box { background: #fff; width: 100%; max-width: 480px; border-radius: 12px; padding: 20px; max-height: 85vh; overflow-y: auto; }
-        .order-card { border: 1px solid #eee; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 12px; }
-        .order-header { display: flex; justify-content: space-between; border-bottom: 1px solid #f5f5f5; padding-bottom: 8px; margin-bottom: 8px; }
-        .status-badge { padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
-        .st-UNPAID { background: #fee2e2; color: #dc2626; }
-        .st-PAID { background: #fef3c7; color: #d97706; }
-        .st-SHIPPED { background: #dcfce7; color: #16a34a; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: flex-end; backdrop-filter: blur(5px); }
+        @media (min-width: 768px) { .modal { align-items: center; } }
+        .modal-box { background: var(--surface); width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; border: 1px solid var(--border); border-bottom: none; padding: 25px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; animation: slideUp 0.3s ease-out; }
+        @media (min-width: 768px) { .modal-box { border-radius: 12px; border-bottom: 1px solid var(--border); animation: popIn 0.3s ease-out; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        #destResults { position: absolute; width: 100%; max-height: 180px; overflow-y: auto; z-index: 1000; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: none; background: #fff; margin-top: 2px; }
-        .dest-item { padding: 10px; border-bottom: 1px solid #f0f0f0; font-size: 11px; cursor: pointer; color: #333; }
-        .dest-item:hover { background: #f3f4f6; font-weight: bold; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
+        .modal-title { font-family: 'Oswald', sans-serif; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+        .close-btn { color: var(--text-dim); font-size: 24px; cursor: pointer; line-height: 1; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; color: #aaa; margin-bottom: 5px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;}
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid var(--border); color: white; font-family: 'Inter', sans-serif; font-size: 13px; border-radius: 8px; box-sizing: border-box; outline: none;}
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-group input:disabled, .form-group input:read-only { background: #1a1a1a; color: #555; cursor: not-allowed; border-color: #222; }
+        
+        .autocomplete-box { position: absolute; width: 100%; max-height: 180px; overflow-y: auto; z-index: 1000; border: 1px solid #444; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.8); display: none; background: #1a1a1a; margin-top: 2px; }
+        .biteship-item { padding: 12px 10px; border-bottom: 1px solid #333; font-size: 12px; cursor: pointer; color: #ccc; line-height: 1.4; }
+        .biteship-item:hover { background: #3b82f6; color: white; font-weight: bold; }
 
-        @media (max-width: 600px) { .featured-grid { grid-template-columns: 1fr; } .featured-card { height: 140px; } .hero-banner { height: 160px; } }
+        .saved-address-card { background: #1a1a1a; border: 1px solid #333; padding: 15px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; font-size: 12px; color: #ccc;}
+        .saved-address-card:hover { border-color: #3b82f6; }
+        .saved-address-card.active { border-color: #4ade80; background: rgba(74, 222, 128, 0.05); }
+        .payment-method-card { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; border: 1px solid #333; padding: 15px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s;}
+        .payment-method-card:hover, .payment-method-card.selected { border-color: var(--primary); background: rgba(255,255,255,0.05); }
+        .courier-card { display: flex; justify-content: space-between; align-items: center; background: #111; border: 1px solid #333; padding: 12px; border-radius: 6px; margin-bottom: 8px; cursor: pointer;}
+        .courier-card:hover { border-color: #f59e0b; }
+
+        .btn-main { background: var(--primary); color: var(--bg); width: 100%; padding: 15px; border: none; font-weight: 700; font-family: 'Inter', sans-serif; font-size: 14px; border-radius: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;}
+        .btn-main:disabled { background: #333; color: #666; cursor: not-allowed; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px dashed var(--border); }
+        .list-item:last-child { border-bottom: none; }
+        
+        .invoice-card { background: #1a1a1a; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+        .status-UNPAID { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; }
+        .status-PAID { background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; }
+        .status-SHIPPED { background: rgba(59, 130, 246, 0.2); color: #3b82f6; border: 1px solid #3b82f6; }
+        .status-SELESAI { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid #4ade80; }
+        .status-CANCELED { background: #111; color: #888; border: 1px solid #444; text-decoration: line-through;}
+        
+        .item-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #222; }
+        .item-row:last-child { border-bottom: none; }
+        .item-img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #333; }
+        
+        .toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: 90%; max-width: 400px; }
+        .modern-toast { background: var(--surface); border: 1px solid var(--border); color: white; padding: 16px 20px; border-radius: 12px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); animation: toastSlideDown 0.4s forwards; }
+        .modern-toast.success { border-left: 4px solid #4ade80; } .modern-toast.error { border-left: 4px solid #ef4444; } .modern-toast.warning { border-left: 4px solid #f59e0b; }
+        @keyframes toastSlideDown { from { transform: translateY(-50px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes toastFadeOut { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-20px) scale(0.9); opacity: 0; } }
+
+        .info-content { font-size: 13px; line-height: 1.6; color: #ddd; }
+        .info-content h4 { color: #fff; font-family: 'Oswald', sans-serif; font-size: 16px; margin: 15px 0 5px 0; letter-spacing: 1px;}
+        .info-content p { margin-bottom: 10px; }
+        .info-content ul { padding-left: 20px; margin-bottom: 10px; }
+        .info-content li { margin-bottom: 5px; }
+        
+        footer { border-top: 1px solid var(--border); padding: 40px 20px; margin-top: 30px; background: #0a0a0a;}
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-bottom: 30px; text-align: left; border-bottom: 1px solid #222; padding-bottom: 30px;}
+        .footer-title { font-family: 'Oswald', sans-serif; font-size: 16px; margin-bottom: 15px; color: #fff; letter-spacing: 1px;}
+        .footer-text { font-size: 12px; color: #888; line-height: 1.8;}
+        .footer-link { display: block; font-size: 12px; color: #888; text-decoration: none; margin-bottom: 8px; transition: 0.3s;}
+        .footer-link:hover { color: var(--primary); }
+        .newsletter input { width: 100%; max-width: 300px; padding: 12px; background: #111; border: 1px solid #333; color: white; border-radius: 4px; margin-bottom: 10px; outline: none;}
+        .newsletter button { background: var(--primary); color: var(--bg); padding: 12px 20px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;}
+
+        .history-tabs { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; scrollbar-width: none;}
+        .history-tabs::-webkit-scrollbar { display: none; }
+        .h-tab-btn { background: transparent; color: #888; border: none; font-size: 12px; font-weight: bold; text-transform: uppercase; padding: 8px 12px; cursor: pointer; white-space: nowrap; border-radius: 4px;}
+        .h-tab-btn.active { background: #222; color: var(--primary); }
+
+        .trust-marquee { background: #0a0a0a; border-top: 1px solid #222; padding: 25px 0; overflow: hidden; position: relative; width: 100%; white-space: nowrap; display: flex; align-items: center; }
+        .trust-track { display: inline-flex; animation: marqueeScroll 30s linear infinite; width: max-content; }
+        .trust-track:hover { animation-play-state: paused; }
+        .trust-track img { height: 22px; margin: 0 35px; object-fit: contain; filter: grayscale(100%) brightness(150%) opacity(0.6); transition: 0.3s; }
+        .trust-track img:hover { filter: grayscale(0%) brightness(100%) opacity(1); transform: scale(1.1); }
+        @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; animation: pulseSkel 1.5s infinite; aspect-ratio: auto; }
+        .skel-img { width: 100%; aspect-ratio: 1/1; background: #1a1a1a; }
+        .skel-info { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .skel-line { height: 12px; background: #222; border-radius: 4px; }
+        .skel-line.short { width: 40%; }
+        .skel-line.medium { width: 70%; }
+        @keyframes pulseSkel { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        
     </style>
 </head>
 <body>
-    <header>
-        <div class="top-row">
-            <a class="brand-logo" onclick="filterByCategory('ALL')"><img src="ganketi.png" alt="GANKETI"></a>
-            <div class="search-bar"><input type="text" id="searchInput" placeholder="Cari produk, kategori, atau merek..." oninput="renderCatalog()"></div>
-            <div class="header-icons">
-                <button class="icon-btn" onclick="openOrdersModal()" title="Cek Pesanan">📦</button>
-                <button class="icon-btn" onclick="toggleCart()" title="Keranjang">🛒<span class="cart-badge" id="cartCount">0</span></button>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebarMenu">
+        <div class="sidebar-header">
+            <div style="width:24px;"></div>
+            <img src="ganketilogo.png" alt="GANKETI" style="max-height: 28px; object-fit: contain; mix-blend-mode: screen;">
+            <div class="sidebar-close" onclick="toggleMenu()">×</div>
+        </div>
+        
+        <div class="sidebar-content">
+            <div class="sidebar-item" onclick="toggleSubMenu('catSubMenu')">
+                SHOP BY CATEGORY <span id="arrow-catSubMenu" style="transition:0.3s; font-size:18px;">›</span>
             </div>
+            <div class="sub-menu" id="catSubMenu">
+                <div class="sub-item" onclick="filterCategory('ALL'); toggleMenu();" style="font-weight:bold; color: #fff;">SEMUA KOLEKSI</div>
+                <div id="sidebarCatList"></div>
+            </div>
+            
+            <div class="sidebar-divider"></div>
+            
+            <div class="sidebar-item" onclick="toggleSubMenu('aboutSubMenu')">
+                ABOUT <span id="arrow-aboutSubMenu" style="transition:0.3s; font-size:18px;">›</span>
+            </div>
+            <div class="sub-menu" id="aboutSubMenu">
+                <div class="sub-item" onclick="window.location.href='about.html'">About Us</div>
+                <div class="sub-item" onclick="openInfoModal('privacy'); toggleMenu();">Privacy Policy</div>
+                <div class="sub-item" onclick="openInfoModal('terms'); toggleMenu();">Terms & Conditions</div>
+            </div>
+
+            <div class="sidebar-item" onclick="toggleSubMenu('careSubMenu')">
+                CUSTOMER CARE <span id="arrow-careSubMenu" style="transition:0.3s; font-size:18px;">›</span>
+            </div>
+            <div class="sub-menu" id="careSubMenu">
+                <div class="sub-item" onclick="openInfoModal('faq'); toggleMenu();">FAQ</div>
+                <div class="sub-item" onclick="openInfoModal('return'); toggleMenu();">Return Policy</div>
+                <div class="sub-item" onclick="window.location.href='contact.html'">Contact Us</div>
+                <div class="sub-item" onclick="openInfoModal('size'); toggleMenu();">Size Guide</div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-item-sub" onclick="openMyOrders('UNPAID'); toggleMenu();" style="margin-top: 10px; color:#f59e0b; font-weight:bold;">Menunggu Pembayaran ⏳</div>
+            <div class="sidebar-item-sub" onclick="openMyOrders('ALL'); toggleMenu();">Track Order / Riwayat</div>
+            <div class="sidebar-item-sub" id="sideLoginBtn" onclick="handleAuth(); toggleMenu();" style="font-weight:bold; color:#fff;">Sign In</div>
+            
+            <div style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px; text-align: center;">
+                <p style="color: #888; font-size: 10px; margin-bottom: 12px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Secured Payment By Midtrans</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 10px;">
+                    <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">✔ OJK REGULATED</span>
+                    <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">✔ PCI DSS</span>
+                    <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">🔒 SSL SECURE</span>
+                    <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">🛡️ VISA 3D SECURE</span>
+                    <span style="border: 1px solid #444; color: #bbb; font-size: 9px; font-weight: bold; padding: 5px 8px; border-radius: 4px; background: #111; letter-spacing: 0.5px;">🛡️ MASTERCARD ID CHECK</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="head-top">
+            <button class="hamburger-btn" onclick="toggleMenu()">☰</button>
+            <div class="logo" id="mainLogo" onclick="secretAdminLogin()">
+                <img src="ganketilogo.png" alt="GANKETI">
+            </div>
+            <div class="nav-icons">
+                <button class="icon-btn" onclick="openCart()">🛒 <span class="cart-badge" id="cartCount">0</span></button>
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="search" class="search-box" id="searchInput" placeholder="Search hoodie, t-shirt, pants..." onkeyup="searchProducts(event)">
         </div>
     </header>
 
-    <div class="hero-wrapper"><div class="hero-banner" id="bannerContainer"></div><div class="banner-dots" id="bannerDots"></div></div>
-
-    <div class="category-rail-wrapper"><div class="category-rail" id="categoryRail"></div></div>
-
-    <div class="featured-section">
-        <div class="section-header-sm"><h3>Koleksi Unggulan</h3></div>
-        <div class="featured-grid" id="featuredGrid"></div>
+    <div class="promo-hero" id="promoHeroSec" style="display:none;">
+        <div class="carousel-track" id="carouselTrack"></div>
+        <div class="carousel-overlay"></div>
+        <div class="hero-content">
+            <h1 id="heroTitle">Authentic Streetwear</h1>
+            <p id="heroSub">Premium Original Collection. Est. 2026</p>
+        </div>
+        <div class="carousel-dots" id="carouselDots"></div>
     </div>
 
-    <div class="catalog-section">
-        <div class="catalog-header"><h2 id="catalogTitle">Semua Produk</h2><span style="font-size: 12px; color: #888;" id="productCount">Memuat...</span></div>
-        <div class="grid-container" id="productGrid"></div>
+    <div class="featured-section" id="featuredSection" style="display:none;">
+        <div class="featured-grid" id="featuredCardsContainer"></div>
     </div>
 
-    <div class="bottom-nav">
-        <a class="nav-item active" id="nav-home" onclick="filterByCategory('ALL')"><span class="icon">🏠</span><span>Beranda</span></a>
-        <a class="nav-item" id="nav-cat" onclick="document.querySelector('.category-rail').scrollIntoView({behavior:'smooth'})"><span class="icon">🗂️</span><span>Kategori</span></a>
-        <a class="nav-item" id="nav-orders" onclick="openOrdersModal()"><span class="icon">🧾</span><span>Pesanan</span></a>
-        <a class="nav-item" id="nav-cart" onclick="toggleCart()"><span class="icon">🛍️</span><span>Keranjang</span></a>
+    <div class="icon-nav-container" id="categoryIconNav">
+        <div class="icon-item active" onclick="filterCategory('ALL')"><div class="icon-circle" style="background:#fff; color:black; font-weight:bold;">ALL</div><div class="icon-text">Semua</div></div>
     </div>
 
-    <div class="drawer-overlay" id="cartDrawer">
-        <div class="drawer">
-            <div class="drawer-header"><h3 style="font-size:16px; font-weight:700;">Keranjang Belanja</h3><span style="font-size:22px; cursor:pointer; color:#888;" onclick="toggleCart()">×</span></div>
-            <div class="cart-items" id="cartItemsContainer"></div>
-            <div id="checkoutForm" style="display:none; border-top: 1px solid #eee; padding-top: 15px;">
-                <div class="form-group"><label>Nama Lengkap</label><input type="text" id="custName" placeholder="Budi Santoso"></div>
-                <div class="form-group"><label>No. WhatsApp</label><input type="tel" id="custPhone" placeholder="081234567890"></div>
-                <div class="form-group"><label>Email (Untuk Invoice)</label><input type="email" id="custEmail" placeholder="budi@email.com"></div>
-                
-                <div class="form-group" style="position:relative;">
-                    <label>Kota / Kecamatan Tujuan (Pilih dari Dropdown)</label>
-                    <input type="text" id="custDest" placeholder="Ketik min 4 huruf (Cth: Jakarta)..." oninput="searchDestination(this.value)" autocomplete="off">
-                    <input type="hidden" id="custDestId">
-                    <div id="destResults"></div>
-                </div>
-
-                <div class="form-group"><label>Alamat Pengiriman Lengkap</label><input type="text" id="custAddress" placeholder="Jl. Merdeka No. 10, RT/RW..."></div>
-                
-                <div class="form-group">
-                    <label>Pilih Kurir & Layanan</label>
-                    <select id="courierSelect" onchange="calculateShipping()"><option value="">-- Pilih Kota Tujuan Dahulu --</option></select>
-                </div>
-
-                <div style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:10px; font-size:12px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Subtotal Barang:</span><span id="subtotalText">Rp 0</span></div>
-                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Ongkos Kirim:</span><span id="shippingText">Rp 0</span></div>
-                    <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; border-top:1px dashed #ddd; padding-top:8px; margin-top:5px;"><span>Total Pembayaran:</span><span id="grandTotalText">Rp 0</span></div>
-                </div>
-
-                <button class="btn-checkout" id="btnPay" onclick="processCheckout()">BAYAR SEKARANG 💳</button>
-            </div>
+    <div class="sort-bar">
+        <div class="sort-info"><span id="productCountUi" style="color:var(--primary); font-weight:bold;">...</span> Products</div>
+        <div>
+            <span style="font-size:12px; color:#888; margin-right:5px;">Sort By:</span>
+            <select class="sort-select" id="sortSelect" onchange="renderProducts()">
+                <option value="newest">Relevance (Newest)</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+            </select>
         </div>
     </div>
 
-    <div class="modal-overlay" id="ordersModal">
-        <div class="modal-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:15px;">
-                <h3 style="font-size:15px; font-weight:700;">Riwayat & Status Pesanan</h3>
-                <span style="font-size:22px; cursor:pointer; color:#888;" onclick="closeOrdersModal()">×</span>
+    <div class="container" id="popularContainer" style="display:none; padding-top: 0; min-height: auto;">
+        <h2 class="section-title" style="color: #f59e0b; border-color: #333; margin-top:0;">🔥 TRENDING NOW</h2>
+        <div class="grid" id="popularGrid"></div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title" id="secTitle" style="display: none;">LATEST DROP</h2>
+        <div class="grid" id="productGrid">
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+            <div class="skeleton-card"><div class="skel-img"></div><div class="skel-info"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line medium" style="margin-top:20px;"></div></div></div>
+        </div>
+    </div>
+
+    <div class="trust-marquee">
+        <div class="trust-track">
+            <img src="kominfo.png" alt="Kominfo">
+            <img src="bi.png" alt="Bank Indonesia">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Logo_QRIS.svg/512px-Logo_QRIS.svg.png" alt="QRIS">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/512px-Gopay_logo.svg.png" alt="GoPay">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/512px-Bank_Central_Asia.svg.png" alt="BCA">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/512px-Bank_Mandiri_logo_2016.svg.png" alt="Mandiri">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/9/97/Logo_BRI.png/512px-Logo_BRI.png" alt="BRI">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/512px-Mastercard-logo.svg.png" alt="Mastercard">
+            
+            <img src="kominfo.png" alt="Kominfo">
+            <img src="bi.png" alt="Bank Indonesia">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Logo_QRIS.svg/512px-Logo_QRIS.svg.png" alt="QRIS">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/512px-Gopay_logo.svg.png" alt="GoPay">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/512px-Bank_Central_Asia.svg.png" alt="BCA">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/512px-Bank_Mandiri_logo_2016.svg.png" alt="Mandiri">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/9/97/Logo_BRI.png/512px-Logo_BRI.png" alt="BRI">
+            <img src="https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/512px-Mastercard-logo.svg.png" alt="Mastercard">
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3 class="footer-title">GANKETI STORE</h3>
+                <div class="footer-text">
+                    Jl. Sarijadi Raya No. 15<br>
+                    Kec. Sukasari, Kota Bandung<br>
+                    Jawa Barat, Indonesia 40151<br><br>
+                    <b>WhatsApp:</b> 0851-7995-0609<br>
+                    <b>Email:</b> ganketistore@gmail.com
+                </div>
             </div>
-            <div id="ordersHistoryContent"></div>
+            
+            <div>
+                <h3 class="footer-title">INFORMATION</h3>
+                <a href="#" class="footer-link" onclick="openInfoModal('terms'); return false;">Terms & Conditions</a>
+                <a href="#" class="footer-link" onclick="openInfoModal('privacy'); return false;">Privacy Policy</a>
+                <a href="#" class="footer-link" onclick="openInfoModal('return'); return false;">Refund Policy</a>
+                <a href="#" class="footer-link" onclick="openInfoModal('faq'); return false;">FAQ</a>
+                <a href="contact.html" class="footer-link">Contact Us</a>
+            </div>
+
+            <div>
+                <h3 class="footer-title">NEWSLETTER</h3>
+                <p class="footer-text" style="margin-bottom:10px;">Subscribe to be the first to hear about our exclusive offers and latest arrivals.</p>
+                <div class="newsletter">
+                    <input type="email" placeholder="Your email address" id="nlEmail">
+                    <button onclick="document.getElementById('nlEmail').value=''; showToast('Subscribed Successfully!', 'success')">›</button>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; font-size:10px; color:#555;">
+            &copy; 2026 GANKETI Official. All Rights Reserved.
+        </div>
+    </footer>
+
+    <div class="modal" id="mainModal">
+        <div class="modal-box">
+            <div class="modal-header"><div class="modal-title" id="modalTitle" style="font-size: 14px; background:#222; padding:5px 10px; border-radius:4px;">MODAL</div><div class="close-btn" onclick="closeModal()">×</div></div>
+            
+            <div id="previewArea" style="display:none;"></div>
+            
+            <div id="cartArea" style="display:none;">
+                <div id="cartItemsList"></div>
+                <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 20px 0; border-top: 1px solid var(--border); padding-top: 15px;"><span>Total</span><span id="cartTotalDisplay" style="color: var(--primary);">Rp 0</span></div>
+                <button class="btn-main" style="background:#f59e0b; color:#000;" onclick="goToShipping()">CHECKOUT ➔</button>
+            </div>
+
+            <div id="authArea" style="display:none;">
+                <div style="display:flex; margin-bottom:20px; border-bottom:1px solid #333;">
+                    <div id="tabLogin" onclick="switchAuthMode('login')" style="flex:1; padding:10px; text-align:center; cursor:pointer; color:var(--primary); border-bottom:2px solid var(--primary); font-weight:bold; font-size:14px;">LOGIN</div>
+                    <div id="tabRegister" onclick="switchAuthMode('register')" style="flex:1; padding:10px; text-align:center; cursor:pointer; color:#888; font-size:14px;">REGISTER</div>
+                </div>
+
+                <div id="formLogin">
+                    <div class="form-group"><label>Email</label><input type="email" id="authLogEmail" placeholder="Email Anda"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="authLogPass" placeholder="••••••••"></div>
+                    <button class="btn-main" onclick="loginWithEmail()" style="margin-top: 10px;">LOGIN</button>
+                </div>
+
+                <div id="formRegister" style="display:none;">
+                    <div class="form-group"><label>Nama Lengkap</label><input type="text" id="authRegName" placeholder="Nama Lengkap Anda"></div>
+                    <div class="form-group"><label>Email</label><input type="email" id="authRegEmail" placeholder="Email Aktif"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="authRegPass" placeholder="Minimal 6 karakter"></div>
+                    <button class="btn-main" style="background:#4ade80; color:black; margin-top: 10px;" onclick="registerWithEmail()">BUAT AKUN</button>
+                </div>
+
+                <div style="text-align:center; margin: 20px 0; color:#666; font-size:11px; text-transform:uppercase; letter-spacing:1px;">atau masuk dengan</div>
+                
+                <button class="btn-main" style="background:#fff; color:#000; display:flex; align-items:center; justify-content:center; gap:10px; text-transform:none; font-weight:600;" onclick="loginWithGoogle()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" style="width:18px;"> Lanjutkan dengan Google
+                </button>
+            </div>
+
+            <div id="shippingArea" style="display:none;">
+                <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px;">✅ Secure Checkout.</p>
+                
+                <div id="savedAddressesContainer" style="display:none; margin-bottom: 20px;">
+                    <h3 style="font-size: 12px; margin-bottom: 10px; color: #888; text-transform:uppercase;">Alamat Tersimpan</h3>
+                    <div id="savedAddressesList"></div>
+                    <div style="text-align:right; margin-top:5px;">
+                        <span style="font-size:11px; color:#3b82f6; cursor:pointer;" onclick="clearAddressForm()">+ Tambah Alamat Baru</span>
+                    </div>
+                </div>
+
+                <div class="form-group"><label>Email Akun</label><input type="email" id="cEmail" readonly></div>
+                <div class="form-group"><label>Nama Lengkap / Penerima</label><input type="text" id="cName" placeholder="Full Name"></div>
+                <div class="form-group"><label>Nomor WhatsApp</label><input type="number" id="cPhone" placeholder="08..."></div>
+                
+                <div style="border-top: 1px solid var(--border); margin: 20px 0; padding-top: 15px;"></div>
+                <h3 style="font-size: 14px; margin-bottom: 15px; color: var(--primary);">Shipping Address</h3>
+                
+                <div class="form-group">
+                    <label>Alamat Lengkap (Nama Jalan, Gedung, No. Rumah) *</label>
+                    <input type="text" id="cStreet" placeholder="Cth: Jl. Sudirman No. 10">
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex:1;"><label>RT *</label><input type="number" id="cRT" placeholder="001"></div>
+                    <div class="form-group" style="flex:1;"><label>RW *</label><input type="number" id="cRW" placeholder="002"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Provinsi *</label>
+                    <input type="text" id="cProv" placeholder="Cth: Jawa Barat">
+                </div>
+
+                <div class="form-group">
+                    <label>Kota / Kabupaten *</label>
+                    <input type="text" id="cCity" placeholder="Cth: Kota Bandung">
+                </div>
+
+                <div class="form-group" style="position:relative;">
+                    <label>Kode Pos / Kecamatan *</label>
+                    <input type="text" id="cDestSearch" placeholder="Ketik Kecamatan / Kode Pos..." oninput="searchBiteshipDest(this.value)" autocomplete="off">
+                    <input type="hidden" id="cDestId">
+                    <input type="hidden" id="cDestName">
+                    <div id="cDestResults" class="autocomplete-box"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Kelurahan / Desa *</label>
+                    <input type="text" id="cVillage" placeholder="Cth: Gegerkalong">
+                </div>
+
+                <div class="form-group">
+                    <label>Kode Pos *</label>
+                    <input type="number" id="cZip" placeholder="Terisi otomatis..." readonly style="background: #111; color: #888;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; cursor:pointer;">
+                        <input type="checkbox" id="saveAddressCheck" checked style="width:16px; height:16px; accent-color:#f59e0b;"> Simpan alamat ini untuk pembelian selanjutnya
+                    </label>
+                </div>
+
+                <button class="btn-main" onclick="calculateShipping()" style="margin-top: 10px; background:#f59e0b; color:#000;">PILIH PENGIRIMAN ➔</button>
+            </div>
+
+            <div id="shippingOptionsArea" style="display:none;">
+                <p style="font-size: 12px; color: #aaa; margin-bottom: 15px; text-align:center;">Pilih Jasa Pengiriman</p>
+                <div id="courierListContainer"></div>
+                
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid #333;">
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom:10px;">
+                        <span style="color:#aaa;">Subtotal Produk:</span>
+                        <b style="color:#fff;" id="sumSubtotal">Rp 0</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom:15px;">
+                        <span style="color:#aaa;">Ongkos Kirim:</span>
+                        <b style="color:#ef4444;" id="sumShipping">Rp 0</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight:bold;">
+                        <span style="color:#fff;">Grand Total:</span>
+                        <b style="color:var(--primary);" id="sumGrandTotal">Rp 0</b>
+                    </div>
+                </div>
+
+                <button class="btn-main" onclick="goToPayment()" style="margin-top: 20px; background:#f59e0b; color:#000;">LANJUT PEMBAYARAN ➔</button>
+            </div>
+
+            <div id="paymentArea" style="display:none;">
+                <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px; text-align:center;">🔒 Secured by Midtrans</p>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <span style="font-size:12px; color:#888;">Total Pembayaran</span><br>
+                    <b style="font-size:24px; color:var(--primary);" id="payTotalDisplay">Rp 0</b>
+                </div>
+
+                <h3 style="font-size: 14px; margin-bottom: 15px; color: #fff; border-bottom:1px solid #333; padding-bottom:5px;">Pilih Metode Pembayaran</h3>
+                
+                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
+                    <div><b style="font-size:13px; color:#fff;">QRIS</b><br><span style="font-size:11px; color:#888;">Gopay, ShopeePay, Dana, LinkAja</span></div>
+                    <span style="font-size:16px;">📱</span>
+                </div>
+                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
+                    <div><b style="font-size:13px; color:#fff;">Virtual Account</b><br><span style="font-size:11px; color:#888;">BCA, Mandiri, BRI, BNI</span></div>
+                    <span style="font-size:16px;">🏦</span>
+                </div>
+                <div class="payment-method-card" onclick="selectPaymentMethod(this)">
+                    <div><b style="font-size:13px; color:#fff;">Minimarket</b><br><span style="font-size:11px; color:#888;">Alfamart, Indomaret</span></div>
+                    <span style="font-size:16px;">🏪</span>
+                </div>
+                
+                <button class="btn-main" onclick="processPaymentMidtrans()" style="margin-top: 20px; background:#3b82f6; color:#fff;">BAYAR SEKARANG ➔</button>
+
+            </div>
+
+            <div id="textInfoArea" style="display:none;" class="info-content"></div>
+
+            <div id="invoiceArea" style="display:none;"></div>
+            
+            <div id="historyArea" style="display:none;">
+                <div class="history-tabs" id="historyTabsContainer">
+                    <button class="h-tab-btn active" onclick="renderHistoryItems('UNPAID', this)">Belum Bayar</button>
+                    <button class="h-tab-btn" onclick="renderHistoryItems('PAID', this)">Diproses</button>
+                    <button class="h-tab-btn" onclick="renderHistoryItems('SHIPPED', this)">Dikirim</button>
+                    <button class="h-tab-btn" onclick="renderHistoryItems('SELESAI', this)">Selesai</button>
+                </div>
+                <div id="historyList"></div>
+            </div>
+
+            <div id="logoutConfirmArea" style="display:none; text-align:center;"><h3 style="font-size: 16px; margin-bottom: 10px;">Sign Out of Account?</h3><div style="display:flex; gap:10px;"><button class="btn-main" style="background:#333; color:white;" onclick="closeModal()">CANCEL</button><button class="btn-main" style="background:#ef4444;" onclick="executeLogout()">YES, SIGN OUT</button></div></div>
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script>
         const firebaseConfig = { apiKey: "AIzaSyDoh1VBH6YEicKHPyViPi0NUsnILaTin8g", authDomain: "ganketi.firebaseapp.com", databaseURL: "https://ganketi-default-rtdb.firebaseio.com", projectId: "ganketi", storageBucket: "ganketi.firebasestorage.app", messagingSenderId: "61078873925", appId: "1:61078873925:web:c5bf3bdf7cc18f11d6002c" };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+        const auth = firebase.auth(); const db = firebase.database();
+
+        let globalProducts = []; let activeCategory = 'ALL'; 
+        let cart = JSON.parse(localStorage.getItem('ganketiCart') || '[]');
+        let currentUser = null; 
+        let savedAddresses = JSON.parse(localStorage.getItem('ganketiAddresses') || '[]');
+        let pendingOrderData = null; 
+        let selectedShippingCost = 0;
+        let selectedCourierName = "";
+        let isCheckoutPending = false; 
+        
+        let globalUserOrders = []; 
+        let isSharedItemOpened = false; 
 
         const BITESHIP_KEY = 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiR2Fua2V0aSIsInVzZXJJZCI6IjY5YWVlODYzM2NjODBhMWUzMjE3ZGJkYyIsImlhdCI6MTc3MzA3OTg3MX0.ot-KA-1HmE0xMsc7OhHeQBaDGo7KrDKU1tuS4bk5fCo';
 
-        let allProducts = []; let currentCategory = 'ALL'; let currentBannerIndex = 0; let bannerInterval;
-        let cart = []; let currentShippingCost = 0; let currentCourierName = '';
-        let destTimeout; let availableRates = [];
-        const destAreaCache = {};
+        updateCartCount();
 
-        try { cart = JSON.parse(localStorage.getItem('ganketi_cart')) || []; } catch(e) { cart = []; }
-        let myOrdersIds = [];
-        try { myOrdersIds = JSON.parse(localStorage.getItem('ganketi_my_orders')) || []; } catch(e) { myOrdersIds = []; }
-
-        function goToDetail(id) { window.location.href = `product.html?id=${id}`; }
-
-        function renderBanners(bannersList) {
-            const container = document.getElementById('bannerContainer'); const dots = document.getElementById('bannerDots');
-            if(!bannersList || bannersList.length === 0) {
-                container.innerHTML = `<img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?q=80&w=1000" class="banner-slide active">`; dots.innerHTML = ''; return;
-            }
-            container.innerHTML = bannersList.map((b, i) => `<img src="${b.image}" class="banner-slide ${i === 0 ? 'active' : ''}">`).join('');
-            dots.innerHTML = bannersList.map((_, i) => `<div class="dot ${i === 0 ? 'active' : ''}" onclick="showBanner(${i})"></div>`).join('');
-            clearInterval(bannerInterval); currentBannerIndex = 0;
-            if(bannersList.length > 1) bannerInterval = setInterval(() => { showBanner((currentBannerIndex + 1) % bannersList.length); }, 4000);
-        }
-        function showBanner(idx) {
-            const slides = document.querySelectorAll('.banner-slide'); const dots = document.querySelectorAll('.dot'); if(!slides.length) return;
-            slides.forEach(s => s.classList.remove('active')); dots.forEach(d => d.classList.remove('active'));
-            slides[idx].classList.add('active'); if(dots[idx]) dots[idx].classList.add('active'); currentBannerIndex = idx;
-        }
-
-        function renderCategoryRail(categoriesList) {
-            const rail = document.getElementById('categoryRail');
-            let html = `<div class="cat-item ${currentCategory === 'ALL' ? 'active' : ''}" onclick="filterByCategory('ALL')"><div class="cat-icon-circle" style="font-size:18px;">✨</div><span class="cat-name">Semua</span></div>`;
-            html += `<div class="cat-item ${currentCategory === 'POPULER' ? 'active' : ''}" onclick="filterByCategory('POPULER')"><div class="cat-icon-circle" style="font-size:18px;">🔥</div><span class="cat-name">Populer</span></div>`;
-            if(categoriesList) { categoriesList.forEach(c => { let isActive = currentCategory === c.name ? 'active' : ''; let iconHtml = c.icon ? `<img src="${c.icon}">` : `🏷️`; html += `<div class="cat-item ${isActive}" onclick="filterByCategory('${c.name}')"><div class="cat-icon-circle">${iconHtml}</div><span class="cat-name">${c.name}</span></div>`; }); }
-            rail.innerHTML = html;
-        }
-
-        function renderFeaturedCats(fcList) {
-            const grid = document.getElementById('featuredGrid');
-            if(!fcList || fcList.length === 0) { grid.innerHTML = `<div class="featured-card" onclick="filterByCategory('POPULER')"><img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=600"><div class="featured-label">TERLARIS</div></div>`; return; }
-            grid.innerHTML = fcList.map(fc => { const safeTarget = encodeURIComponent(fc.target || 'ALL'); return `<div class="featured-card" onclick="filterByFeaturedTarget(decodeURIComponent('${safeTarget}'))"><img src="${fc.image}"><div class="featured-label">${fc.title}</div></div>`; }).join('');
-        }
-
-        function filterByFeaturedTarget(targetStr) {
-            currentCategory = targetStr; const titleEl = document.getElementById('catalogTitle'); titleEl.innerText = `Koleksi: ${targetStr}`;
-            document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active')); renderCatalog(); titleEl.scrollIntoView({behavior:'smooth'});
-        }
-
-        function filterByCategory(catName) {
-            currentCategory = catName; const titleEl = document.getElementById('catalogTitle');
-            if(catName === 'ALL') titleEl.innerText = 'Semua Produk'; else if(catName === 'POPULER') titleEl.innerText = 'Produk Terpopuler 🔥'; else titleEl.innerText = catName;
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); document.getElementById('nav-home').classList.add('active');
-            db.ref('ui_categories').once('value', snap => { let cats = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})).sort((a,b)=>(a.order||a.timestamp)-(b.order||b.timestamp)) : []; renderCategoryRail(cats); });
-            renderCatalog();
-        }
-
-        function renderCatalog() {
-            const grid = document.getElementById('productGrid'); const query = document.getElementById('searchInput').value.toLowerCase(); const countEl = document.getElementById('productCount');
-            let filtered = allProducts.filter(p => {
-                let matchCat = true;
-                if(currentCategory === 'POPULER') matchCat = p.isPopular === true;
-                else if(currentCategory !== 'ALL') { let targets = currentCategory.split(',').map(s => s.trim().toLowerCase()); let prodCats = p.category ? p.category.toLowerCase() : ''; matchCat = targets.some(t => prodCats.includes(t)); }
-                let matchSearch = p.name.toLowerCase().includes(query) || (p.category && p.category.toLowerCase().includes(query));
-                return matchCat && matchSearch;
-            });
-            countEl.innerText = `${filtered.length} Produk`;
-            if(filtered.length === 0) return grid.innerHTML = `<p style="color:#888; font-size:12px; grid-column:1/-1; text-align:center; padding:40px 0;">Produk tidak ditemukan di kategori ini.</p>`;
-            grid.innerHTML = filtered.map(p => {
-                let firstImg = p.images ? p.images[0] : (p.image || 'https://via.placeholder.com/200');
-                let discountHtml = p.originalPrice ? `<span class="original-price">Rp ${p.originalPrice.toLocaleString('id-ID')}</span>` : '';
-                let badgeHtml = p.isPopular ? `<span class="tag-badge">POPULER</span>` : '';
-                return `<div class="product-card" onclick="goToDetail('${p.id}')"><div class="product-img-wrapper">${badgeHtml}<img src="${firstImg}"></div><div class="product-info"><span class="product-category">${p.category || 'Umum'}</span><h3 class="product-title">${p.name}</h3><div class="price-wrapper">${discountHtml}<span class="current-price">Rp ${p.price.toLocaleString('id-ID')}</span></div><button class="btn-add-sm" onclick="event.stopPropagation(); addToCart('${p.id}')">+ Keranjang</button></div></div>`;
-            }).join('');
-        }
-
-        function addToCart(id) {
-            const p = allProducts.find(x => x.id === id); if(!p) return;
-            const unitWeight = Number(p.weight) || 500;
-            let idx = cart.findIndex(x => x.id === id);
-            if(idx > -1) {
-                cart[idx].qty += 1;
-                cart[idx].weight = Number(cart[idx].weight) || unitWeight;
-                cart[idx].originId = cart[idx].originId || p.originId || '';
-                cart[idx].couriers = cart[idx].couriers || p.couriers || '';
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active'); overlay.style.display = 'none';
             } else {
-                cart.push({ ...p, weight: unitWeight, qty: 1 });
+                sidebar.classList.add('active'); overlay.style.display = 'block';
             }
-            saveAndRenderCart(); toggleCart(true);
         }
-
-        function updateQty(idx, change) {
-            if(cart[idx].qty + change <= 0) cart.splice(idx, 1);
-            else cart[idx].qty += change;
-            saveAndRenderCart();
-        }
-
-        function saveAndRenderCart() {
-            localStorage.setItem('ganketi_cart', JSON.stringify(cart));
-            document.getElementById('cartCount').innerText = cart.reduce((a, b) => a + b.qty, 0);
-            const container = document.getElementById('cartItemsContainer'); const checkoutForm = document.getElementById('checkoutForm');
-            if(cart.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:60px 20px; color:#888;"><p style="font-size:30px; margin-bottom:10px;">🛒</p><p style="font-size:13px;">Keranjang masih kosong.</p></div>`;
-                checkoutForm.style.display = 'none'; resetShipping(); return;
+        
+        function toggleSubMenu(id) {
+            const el = document.getElementById(id);
+            const arrow = document.getElementById('arrow-' + id);
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+                if(arrow) arrow.style.transform = 'rotate(0deg)';
+            } else {
+                el.style.display = 'block';
+                if(arrow) arrow.style.transform = 'rotate(90deg)';
             }
-            checkoutForm.style.display = 'block';
-            container.innerHTML = cart.map((item, i) => {
-                let img = item.images ? item.images[0] : (item.image || 'https://via.placeholder.com/60');
-                let variantInfo = item.variantText ? `<br><span style="font-size:10px; color:#3b82f6; font-weight:600;">${item.variantText}</span>` : '';
-                return `<div class="cart-item"><img src="${img}"><div style="flex:1;"><h4 style="font-size:12px; font-weight:600;">${item.name}</h4>${variantInfo}<div style="font-size:12px; font-weight:700; margin-top:3px;">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</div></div><div style="display:flex; gap:6px; align-items:center;"><button class="qty-btn" onclick="updateQty(${i}, -1)">-</button><span style="font-size:12px; font-weight:bold;">${item.qty}</span><button class="qty-btn" onclick="updateQty(${i}, 1)">+</button></div></div>`;
-            }).join('');
-            calculateShipping();
         }
 
-        function toggleCart(forceOpen = false) { const d = document.getElementById('cartDrawer'); d.style.display = forceOpen ? 'flex' : (d.style.display === 'flex' ? 'none' : 'flex'); }
-
-        function renderDestAreasList(resultBox, areas) {
-            resultBox.innerHTML = areas.map(a => {
-                const fullText = [a.name, a.administrative_division_level_2_name, a.administrative_division_level_1_name]
-                    .filter(Boolean)
-                    .join(', ');
-                const safeName = fullText.replace(/'/g, "\'");
-                return `<div class="dest-item" onclick="selectDest('${a.id}', '${safeName}')">${fullText}</div>`;
-            }).join('');
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container'); const toast = document.createElement('div');
+            toast.className = `modern-toast ${type}`; let icon = type === 'success' ? '✅' : type === 'error' ? '❌' : '💡';
+            toast.innerHTML = `<span class="toast-icon">${icon}</span> <div>${message}</div>`; container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'toastFadeOut 0.4s forwards'; setTimeout(() => toast.remove(), 400); }, 3500);
         }
 
-        function searchDestination(q) {
-            const box = document.getElementById('destResults');
-            const idInp = document.getElementById('custDestId');
-            const trimmed = q.trim();
-            idInp.value = '';
-            if(trimmed.length < 4) { box.style.display = 'none'; resetShipping(); return; }
+        auth.onAuthStateChanged(user => {
+            if (user) { 
+                currentUser = user; 
+                let displayName = user.displayName ? user.displayName.split(' ')[0] : 'User';
+                document.getElementById('sideLoginBtn').innerHTML = `Sign Out (${displayName})`;
+            } else { 
+                currentUser = null; 
+                document.getElementById('sideLoginBtn').innerHTML = `Sign In`; 
+            }
+        });
 
-            const cacheKey = trimmed.toLowerCase();
-            clearTimeout(destTimeout);
-            destTimeout = setTimeout(async () => {
-                box.style.display = 'block';
-                if (destAreaCache[cacheKey]) {
-                    renderDestAreasList(box, destAreaCache[cacheKey]);
-                    return;
+        function handleAuth() {
+            if(currentUser) { 
+                hideAllAreas(); document.getElementById('modalTitle').innerText = "MY ACCOUNT"; document.getElementById('logoutConfirmArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex'; 
+            } else { 
+                openAuthModal();
+            }
+        }
+
+        function openAuthModal() {
+            hideAllAreas();
+            document.getElementById('modalTitle').innerText = "AUTHENTICATION";
+            document.getElementById('authArea').style.display = 'block';
+            document.getElementById('mainModal').style.display = 'flex';
+            switchAuthMode('login');
+        }
+
+        function switchAuthMode(mode) {
+            if(mode === 'login') {
+                document.getElementById('tabLogin').style.color = 'var(--primary)';
+                document.getElementById('tabLogin').style.borderBottom = '2px solid var(--primary)';
+                document.getElementById('tabRegister').style.color = '#888';
+                document.getElementById('tabRegister').style.borderBottom = 'none';
+                document.getElementById('formLogin').style.display = 'block';
+                document.getElementById('formRegister').style.display = 'none';
+            } else {
+                document.getElementById('tabRegister').style.color = 'var(--primary)';
+                document.getElementById('tabRegister').style.borderBottom = '2px solid var(--primary)';
+                document.getElementById('tabLogin').style.color = '#888';
+                document.getElementById('tabLogin').style.borderBottom = 'none';
+                document.getElementById('formRegister').style.display = 'block';
+                document.getElementById('formLogin').style.display = 'none';
+            }
+        }
+
+        function loginWithEmail() {
+            let email = document.getElementById('authLogEmail').value.trim();
+            let pass = document.getElementById('authLogPass').value;
+            if(!email || !pass) return showToast("Isi email dan password!", "error");
+            document.querySelector('#formLogin .btn-main').innerText = "LOADING...";
+            auth.signInWithEmailAndPassword(email, pass).then(res => {
+                document.querySelector('#formLogin .btn-main').innerText = "LOGIN";
+                closeModal(); showToast(`Welcome back!`, 'success');
+                if(isCheckoutPending) { isCheckoutPending = false; goToShipping(); }
+            }).catch(err => {
+                document.querySelector('#formLogin .btn-main').innerText = "LOGIN";
+                showToast("Login gagal: " + err.message, "error");
+            });
+        }
+
+        function registerWithEmail() {
+            let name = document.getElementById('authRegName').value.trim();
+            let email = document.getElementById('authRegEmail').value.trim();
+            let pass = document.getElementById('authRegPass').value;
+            if(!name || !email || !pass) return showToast("Lengkapi semua data!", "error");
+            if(pass.length < 6) return showToast("Password minimal 6 karakter!", "error");
+            
+            document.querySelector('#formRegister .btn-main').innerText = "LOADING...";
+            auth.createUserWithEmailAndPassword(email, pass).then(res => {
+                res.user.updateProfile({displayName: name}).then(() => {
+                    document.querySelector('#formRegister .btn-main').innerText = "BUAT AKUN";
+                    closeModal(); showToast(`Akun berhasil dibuat!`, 'success');
+                    if(isCheckoutPending) { isCheckoutPending = false; goToShipping(); }
+                });
+            }).catch(err => {
+                document.querySelector('#formRegister .btn-main').innerText = "BUAT AKUN";
+                showToast("Register gagal: " + err.message, "error");
+            });
+        }
+
+        function loginWithGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider(); 
+            auth.signInWithPopup(provider).then((result) => { 
+                closeModal(); showToast(`Welcome, ${result.user.displayName}!`, 'success'); 
+                if(isCheckoutPending) { isCheckoutPending = false; goToShipping(); }
+            }).catch(err => { showToast("Login Failed: " + err.message, "error"); });
+        }
+
+        function executeLogout() { auth.signOut().then(() => { closeModal(); showToast("Signed out successfully.", 'info'); }); }
+
+        let clickCount = 0; let lastClickTime = 0;
+        function secretAdminLogin() {
+            const now = Date.now(); if (now - lastClickTime > 3000) clickCount = 0; lastClickTime = now; clickCount++;
+            if (clickCount >= 5) { showToast("Admin Portal Opening... 🚀", 'success'); setTimeout(() => { window.location.assign('https://ganketi.store/admin.html?v=' + Date.now()); }, 800); }
+        }
+
+        db.ref('ui_featured_cats').on('value', snap => {
+            const data = snap.val(); const sec = document.getElementById('featuredSection'); const container = document.getElementById('featuredCardsContainer');
+            if(!data) { sec.style.display = 'none'; return; }
+            sec.style.display = 'block';
+            let features = Object.keys(data).map(k => data[k]).sort((a,b) => a.timestamp - b.timestamp).slice(0, 3);
+            
+            container.innerHTML = features.map(f => `<div class="f-card" onclick="filterCategory('${f.target}')"><img src="${f.image}"><div class="f-overlay"><span class="f-title">${f.title}</span></div></div>`).join('');
+        });
+
+        let bannersArr = []; let currentSlide = 0; let slideInterval;
+        const track = document.getElementById('carouselTrack'); const dots = document.getElementById('carouselDots'); const promoHero = document.getElementById('promoHeroSec');
+
+        db.ref('ui_banners').on('value', snap => {
+            const data = snap.val();
+            if(data) {
+                promoHero.style.display = 'flex';
+                bannersArr = Object.keys(data).map(k => data[k]).sort((a,b) => a.timestamp - b.timestamp);
+                track.innerHTML = bannersArr.map(b => `<div class="carousel-slide"><img src="${b.image}"></div>`).join('');
+                dots.innerHTML = bannersArr.map((b, i) => `<div class="dot ${i===0?'active':''}" onclick="goToSlide(${i})"></div>`).join('');
+                startAutoSlide();
+            } else { promoHero.style.display = 'none'; clearInterval(slideInterval); }
+        });
+
+        function updateSliderUI() { if(bannersArr.length <= 1) return; track.style.transform = `translateX(-${currentSlide * 100}%)`; Array.from(dots.children).forEach((d, i) => d.className = i === currentSlide ? 'dot active' : 'dot'); }
+        function nextSlide() { if(bannersArr.length <= 1) return; currentSlide = (currentSlide + 1) % bannersArr.length; updateSliderUI(); resetAutoSlide(); }
+        function prevSlide() { if(bannersArr.length <= 1) return; currentSlide = (currentSlide - 1 + bannersArr.length) % bannersArr.length; updateSliderUI(); resetAutoSlide(); }
+        function goToSlide(index) { currentSlide = index; updateSliderUI(); resetAutoSlide(); }
+        function startAutoSlide() { clearInterval(slideInterval); if(bannersArr.length > 1) { slideInterval = setInterval(nextSlide, 4000); } }
+        function resetAutoSlide() { clearInterval(slideInterval); startAutoSlide(); }
+        
+        let touchstartX = 0; let touchendX = 0;
+        promoHero.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, {passive: true});
+        promoHero.addEventListener('touchend', e => { touchendX = e.changedTouches[0].screenX; if(touchendX < touchstartX - 40) nextSlide(); if(touchendX > touchstartX + 40) prevSlide(); }, {passive: true});
+
+        db.ref('ui_categories').on('value', snap => {
+            const data = snap.val(); 
+            const nav = document.getElementById('categoryIconNav');
+            const sideNav = document.getElementById('sidebarCatList');
+            
+            let bubbleHtml = `<div class="icon-item ${activeCategory === 'ALL' ? 'active' : ''}" onclick="filterCategory('ALL')"><div class="icon-circle" style="background:#fff; color:black; font-weight:bold; font-size:12px;">ALL</div><div class="icon-text">Semua</div></div>`;
+            let sidebarHtml = ``;
+
+            if(data) {
+                let cats = Object.keys(data).map(k => data[k]).sort((a,b) => (a.order || a.timestamp) - (b.order || b.timestamp));
+                cats.forEach(c => { 
+                    let iconImg = c.icon ? `<img src="${c.icon}">` : `<span style="color:#555; font-size:10px;">IMG</span>`;
+                    bubbleHtml += `<div class="icon-item ${activeCategory === c.name ? 'active' : ''}" onclick="filterCategory('${c.name}')"><div class="icon-circle">${iconImg}</div><div class="icon-text">${c.name}</div></div>`; 
+                    sidebarHtml += `<div class="sub-item" onclick="filterCategory('${c.name}'); toggleMenu();">${c.name}</div>`;
+                });
+            }
+            nav.innerHTML = bubbleHtml; sideNav.innerHTML = sidebarHtml;
+        });
+
+        db.ref('ui_settings').on('value', snap => {
+            const s = snap.val();
+            if(s) {
+                const logoEl = document.getElementById('mainLogo');
+                if(s.logoImg) { logoEl.innerHTML = `<img src="${s.logoImg}" alt="GANKETI" style="mix-blend-mode: screen;">`; } 
+                else { logoEl.innerHTML = `<img src="ganketilogo.png" alt="GANKETI" style="mix-blend-mode: screen;">`; }
+                if(s.heroTitle) document.getElementById('heroTitle').innerText = s.heroTitle;
+                if(s.heroSub) document.getElementById('heroSub').innerText = s.heroSub;
+            }
+        });
+
+        db.ref('products').on('value', (snapshot) => {
+            const data = snapshot.val(); const grid = document.getElementById('productGrid');
+            if(!data) {
+                grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-dim);">Catalogue is empty.</p>';
+                document.getElementById('productCountUi').innerText = '0';
+                document.getElementById('popularContainer').style.display = 'none';
+                return;
+            }
+            globalProducts = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+            renderPopularProducts();
+            renderProducts();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const openCartQuery = urlParams.get('cart');
+            if(openCartQuery === 'true') {
+                setTimeout(() => { openCart(); }, 500); 
+            }
+            
+            const checkoutQuery = urlParams.get('checkout');
+            if(checkoutQuery === 'true') {
+                setTimeout(() => { goToShipping(); }, 500); 
+            }
+
+            const itemId = urlParams.get('item');
+            if(itemId && !isSharedItemOpened) {
+                isSharedItemOpened = true; 
+                window.location.replace('product.html?id=' + itemId);
+            }
+        });
+
+        function renderPopularProducts() {
+            const popContainer = document.getElementById('popularContainer');
+            const popGrid = document.getElementById('popularGrid');
+            if(!popContainer || !popGrid) return;
+
+            const popularItems = globalProducts.filter(p => p.trending === true || p.popular === true).slice(0, 4);
+            if(popularItems.length === 0) {
+                popContainer.style.display = 'none';
+                return;
+            }
+
+            popContainer.style.display = 'block';
+            popGrid.innerHTML = popularItems.map(p => createProductCard(p)).join('');
+        }
+
+        function filterCategory(cat) { 
+            activeCategory = cat; 
+            let titleText = cat === 'ALL' ? 'LATEST DROP' : cat;
+            document.getElementById('secTitle').innerText = titleText; 
+            document.getElementById('searchInput').value = ''; 
+            
+            document.querySelectorAll('.icon-item').forEach(el => { 
+                el.classList.remove('active'); 
+                if(el.innerText.trim().toUpperCase() === cat.toUpperCase() || (cat === 'ALL' && el.innerText.trim().toUpperCase() === 'SEMUA')) { 
+                    el.classList.add('active'); el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } 
+            });
+            renderProducts(); 
+            
+            setTimeout(() => {
+                const el = document.querySelector('.sort-bar');
+                if (el) {
+                    const y = el.getBoundingClientRect().top + window.scrollY - 80;
+                    window.scrollTo({top: y, behavior: 'smooth'});
                 }
+            }, 100);
+        }
 
-                box.innerHTML = '<div style="padding:10px; font-size:11px; color:#888;">Mencari area tujuan...</div>';
+        function searchProducts(event) {
+            const keyword = document.getElementById('searchInput').value.toLowerCase(); activeCategory = 'ALL'; 
+            document.querySelectorAll('.icon-item').forEach(el => el.classList.remove('active')); 
+            if(document.querySelector('.icon-item')) document.querySelector('.icon-item').classList.add('active'); 
+            renderProducts();
+            
+            if (event && event.key === 'Enter') {
+                document.getElementById('searchInput').blur(); 
+                setTimeout(() => {
+                    const el = document.querySelector('.sort-bar');
+                    if (el) {
+                        const y = el.getBoundingClientRect().top + window.scrollY - 80;
+                        window.scrollTo({top: y, behavior: 'smooth'});
+                    }
+                }, 100);
+            }
+        }
+
+        function createProductCard(p) {
+            let imgThumb = p.images && p.images.length > 0 ? p.images[0] : (p.image || 'https://via.placeholder.com/300');
+            let hoverHtml = p.images && p.images.length > 1 ? `<img src="${p.images[1]}" class="img-hover" style="${(!p.stock || p.stock <= 0) ? 'filter: grayscale(100%);' : ''}">` : '';
+            let isHabis = (!p.stock || p.stock <= 0);
+            let priceHtml = p.originalPrice ? `<span class="price-strike">Rp ${p.originalPrice.toLocaleString('id-ID')}</span>Rp ${p.price.toLocaleString('id-ID')}` : `Rp ${p.price.toLocaleString('id-ID')}`;
+            let displayCat = p.category ? p.category.split(',')[0] : '';
+            
+            return `<a href="product.html?id=${p.id}" class="card" style="text-decoration:none;"><div class="img-box"><div class="badge" style="background: ${isHabis ? '#ef4444' : 'var(--primary)'}; color: ${isHabis ? 'white' : 'black'}; z-index: 3;">${isHabis ? 'SOLD OUT' : 'ORIGINAL'}</div><img src="${imgThumb}" style="${isHabis ? 'filter: grayscale(100%); opacity: 0.5;' : ''}">${hoverHtml}</div><div class="info"><div class="cat">${displayCat}</div><div class="name">${p.name}</div><div class="price">${priceHtml}</div></div></a>`;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid'); 
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const sortMode = document.getElementById('sortSelect').value;
+
+            let filteredProducts = globalProducts.filter(p => {
+                let matchSearch = true; let matchCat = true;
+                if(keyword) { matchSearch = p.name.toLowerCase().includes(keyword); }
+                if(activeCategory !== 'ALL' && !keyword) {
+                    if(!p.category) matchCat = false;
+                    else {
+                        let productCats = p.category.split(',').map(s => s.trim().toUpperCase());
+                        let targetCats = activeCategory.split(',').map(s => s.trim().toUpperCase());
+                        matchCat = targetCats.some(tc => productCats.includes(tc));
+                    }
+                }
+                return matchSearch && matchCat;
+            });
+
+            if(sortMode === 'price_asc') { filteredProducts.sort((a,b) => a.price - b.price); } 
+            else if (sortMode === 'price_desc') { filteredProducts.sort((a,b) => b.price - a.price); } 
+            else { filteredProducts.sort((a,b) => b.timestamp - a.timestamp); }
+
+            document.getElementById('productCountUi').innerText = filteredProducts.length;
+
+            if(filteredProducts.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-dim); margin-top:20px;">No products found.</p>';
+            } else {
+                grid.innerHTML = filteredProducts.map(p => createProductCard(p)).join('');
+            }
+        }
+
+        function closeModal() { 
+            document.getElementById('mainModal').style.display = 'none'; 
+            window.history.replaceState({}, '', window.location.pathname); 
+        }
+
+        function hideAllAreas() { ['previewArea', 'cartArea', 'shippingArea', 'shippingOptionsArea', 'paymentArea', 'invoiceArea', 'historyArea', 'logoutConfirmArea', 'textInfoArea', 'authArea'].forEach(id => document.getElementById(id).style.display = 'none'); }
+
+        function openInfoModal(type) {
+            hideAllAreas();
+            const infoBox = document.getElementById('textInfoArea');
+            let title = ""; let content = "";
+
+            if(type === 'privacy') {
+                title = "PRIVACY POLICY";
+                content = `<h4>Privacy Policy</h4><p>GANKETI menghargai dan melindungi privasi setiap pengguna website kami. Kebijakan privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi pribadi pengguna.</p><h4>Information We Collect</h4><p>Kami dapat mengumpulkan informasi seperti:</p><ul><li>Nama</li><li>Alamat email</li><li>Nomor telepon</li><li>Alamat pengiriman</li><li>Informasi transaksi</li></ul><p>Informasi ini dikumpulkan saat pengguna melakukan pendaftaran akun, melakukan pembelian, atau menghubungi kami.</p><h4>How We Use Your Information</h4><p>Informasi yang kami kumpulkan digunakan untuk:</p><ul><li>Memproses pesanan pelanggan</li><li>Mengirimkan informasi mengenai pesanan</li><li>Meningkatkan layanan dan pengalaman pengguna</li><li>Memberikan informasi mengenai produk atau promosi terbaru</li></ul><h4>Data Security</h4><p>Kami menjaga keamanan data pengguna dengan menggunakan sistem keamanan yang sesuai untuk melindungi informasi pribadi dari akses yang tidak sah.</p>`;
+            } else if(type === 'terms') {
+                title = "TERMS OF SERVICE";
+                content = `<h4>Terms of Service</h4><p>Dengan mengakses dan menggunakan website GANKETI, Anda setuju untuk mematuhi syarat dan ketentuan yang berlaku di website ini.</p><h4>Use of Website</h4><p>Pengguna setuju untuk menggunakan website ini hanya untuk tujuan yang sah dan tidak melanggar hukum yang berlaku.</p><h4>Product Information</h4><p>Kami berusaha memberikan informasi produk yang akurat. Namun, kami tidak menjamin bahwa semua informasi di website selalu bebas dari kesalahan atau perubahan.</p><h4>Intellectual Property</h4><p>Seluruh konten yang terdapat di website GANKETI, termasuk logo, desain, gambar, dan teks, merupakan milik GANKETI dan dilindungi oleh hukum hak kekayaan intelektual.</p><h4>Changes to Terms</h4><p>GANKETI berhak untuk memperbarui atau mengubah syarat dan ketentuan ini kapan saja tanpa pemberitahuan sebelumnya.</p>`;
+            } else if(type === 'faq') {
+                title = "FAQ";
+                content = `<h4>General Questions</h4><p><b>Apa itu GANKETI?</b><br>GANKETI adalah brand fashion dan lifestyle modern yang menghadirkan produk dengan desain stylish, elegan, dan berkualitas. Kami menggabungkan kreativitas, tren global, dan identitas brand untuk menciptakan produk yang unik dan modern.</p><p><b>Apakah produk GANKETI original?</b><br>Ya. Semua produk yang dijual di website resmi GANKETI adalah produk original yang dirancang dan dikembangkan oleh brand GANKETI.</p><h4>Orders</h4><p><b>Bagaimana cara memesan produk di website GANKETI?</b></p><ul><li>Pilih produk yang ingin dibeli</li><li>Pilih ukuran atau variasi produk</li><li>Klik tombol Add to Cart / Add to Bag</li><li>Lanjutkan ke halaman checkout</li><li>Masukkan alamat pengiriman & pilih metode pembayaran</li><li>Selesaikan pembayaran</li></ul><p><b>Apakah saya bisa membatalkan pesanan?</b><br>Pesanan hanya dapat dibatalkan sebelum pesanan diproses atau dikirimkan. Silakan hubungi tim kami sesegera mungkin jika ingin melakukan pembatalan.</p><h4>Payment & Shipping</h4><p><b>Metode pembayaran apa saja yang tersedia?</b><br>Kami menerima Transfer Bank, Virtual Account, Minimarket, dan QRIS Payment.</p><p><b>Berapa lama waktu pengiriman?</b><br>Dalam kota: 1–3 hari kerja. Antar kota: 2–5 hari kerja. Internasional: 5–10 hari kerja.</p>`;
+            } else if(type === 'return') {
+                title = "SHIPPING & RETURNS";
+                content = `<h4>Shipping Policy</h4><p>GANKETI berkomitmen untuk mengirimkan pesanan dengan aman dan cepat kepada pelanggan. Setelah pembayaran berhasil dikonfirmasi, pesanan akan diproses dalam waktu 1–2 hari kerja sebelum dikirimkan.</p><h4>Delivery Time</h4><ul><li>Pengiriman lokal: 1–3 hari kerja</li><li>Pengiriman nasional: 2–5 hari kerja</li><li>Pengiriman internasional: 5–10 hari kerja</li></ul><h4>Return Policy</h4><p>Produk dapat dikembalikan atau ditukar jika produk rusak saat diterima atau tidak sesuai dengan pesanan. Pengajuan retur harus dilakukan dalam waktu maksimal 7 hari setelah produk diterima.</p><p>Produk yang dikembalikan harus dalam kondisi belum dipakai, tidak rusak, dan masih memiliki label serta kemasan asli.</p><h4>Refund Policy</h4><p>Jika retur disetujui, pengembalian dana akan diproses sesuai metode pembayaran yang digunakan oleh pelanggan (memerlukan waktu 3–7 hari kerja).</p>`;
+            } else if(type === 'size') {
+                title = "SIZE GUIDE";
+                content = `<h4>General Size Guide</h4><p>Measurements are in Centimeters (cm):</p><ul><li><b>S:</b> Chest 48 - Length 68</li><li><b>M:</b> Chest 50 - Length 70</li><li><b>L:</b> Chest 52 - Length 72</li><li><b>XL:</b> Chest 54 - Length 74</li><li><b>XXL:</b> Chest 56 - Length 76</li></ul><p><i>*Please allow 1-2 cm margin of error due to manual measurement.</i></p>`;
+            }
+
+            document.getElementById('modalTitle').innerText = title;
+            infoBox.innerHTML = content;
+            infoBox.style.display = 'block';
+            document.getElementById('mainModal').style.display = 'flex';
+        }
+
+        function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0); }
+
+        function openCart() {
+            hideAllAreas(); document.getElementById('modalTitle').innerText = "SHOPPING CART";
+            document.getElementById('cartArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
+            const list = document.getElementById('cartItemsList'); let total = 0;
+            if (cart.length === 0) { list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding: 40px 0; font-size:16px;">Your cart is empty.</p>`; } 
+            else {
+                list.innerHTML = cart.map((item, index) => {
+                    total += (item.price * item.qty);
+                    let imgUrl = item.images ? item.images[0] : (item.image ? item.image : 'https://via.placeholder.com/60');
+                    return `<div class="list-item" style="align-items:flex-start;">
+                        <img src="${imgUrl}" style="width:60px; height:60px; object-fit:cover; border-radius:6px; margin-right:15px; border:1px solid #333;">
+                        <div style="flex-grow:1; padding-right:10px;"><b style="color:white; font-size:13px; line-height:1.3; display:block; margin-bottom:5px;">${item.name}</b><span style="color:var(--text-dim); font-size:12px;">Qty: ${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</span></div>
+                        <div style="text-align:right;"><b style="color:var(--primary); font-size:14px; display:block; margin-bottom:5px;">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</b><span style="color:#ef4444; font-size:11px; cursor:pointer; font-weight:bold; background:rgba(239,68,68,0.1); padding:4px 8px; border-radius:4px;" onclick="removeItem(${index})">REMOVE</span></div>
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('cartTotalDisplay').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+        function removeItem(index) { cart.splice(index, 1); localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount(); openCart(); }
+
+        let searchDestTimeout;
+        function searchBiteshipDest(query) {
+            const resultBox = document.getElementById('cDestResults');
+            if(query.length < 3) { resultBox.style.display = 'none'; return; }
+            
+            let fullQuery = query.trim(); 
+            
+            clearTimeout(searchDestTimeout);
+            searchDestTimeout = setTimeout(async () => {
+                resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#aaa;">Mencari di sistem Kurir...</div>';
+                resultBox.style.display = 'block';
                 try {
-                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(trimmed)}&type=single`, {
-                        headers: { 'Authorization': BITESHIP_KEY }
+                    const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(fullQuery)}&type=single`, {
+                        method: 'GET',
+                        headers: { 
+                            'Authorization': BITESHIP_KEY
+                        }
                     });
                     const data = await res.json();
-                    if (res.ok && data.success && Array.isArray(data.areas) && data.areas.length > 0) {
-                        destAreaCache[cacheKey] = data.areas;
-                        renderDestAreasList(box, data.areas);
+                    if(data.success && data.areas && data.areas.length > 0) {
+                        resultBox.innerHTML = data.areas.map(a => {
+                            return `<div class="biteship-item" onclick="selectBiteshipDest('${a.id}', '${a.name.replace(/'/g, "\\'")}', '${a.postal_code}')">${a.name}</div>`;
+                        }).join('');
                     } else {
-                        const detail = data.error || data.message || 'Area tidak ditemukan. Coba kata kunci kecamatan/kota lain.';
-                        box.innerHTML = `<div style="padding:10px; font-size:11px; color:#dc2626;">(${res.status}) ${detail}</div>`;
+                        let errorMsg = data.error || data.message || "Kecamatan/Kota tidak ditemukan. Coba ketik lebih spesifik.";
+                        resultBox.innerHTML = `<div style="padding:10px; font-size:11px; color:#ef4444;">Pesan Server: ${errorMsg}</div>`;
                     }
                 } catch(e) {
-                    box.innerHTML = '<div style="padding:10px; font-size:11px; color:#dc2626;">Gagal mencari kota. Periksa koneksi Anda.</div>';
+                    resultBox.innerHTML = '<div style="padding:10px; font-size:11px; color:#ef4444;">Gagal menghubungi server ongkir.</div>';
                 }
             }, 600);
         }
 
-        async function selectDest(id, fullName) {
-            document.getElementById('custDest').value = fullName; document.getElementById('custDestId').value = id;
-            document.getElementById('destResults').style.display = 'none';
-            const sel = document.getElementById('courierSelect'); sel.innerHTML = '<option value="">⏳ Menghitung ongkir...</option>';
+        function selectBiteshipDest(id, fullName, zip) {
+            let shortName = fullName.split(',')[0].trim();
+            document.getElementById('cDestSearch').value = shortName; 
+            
+            document.getElementById('cDestId').value = id;
+            document.getElementById('cDestName').value = fullName;
+            if(zip) document.getElementById('cZip').value = zip; 
+            document.getElementById('cDestResults').style.display = 'none';
+        }
 
-            const originGroups = {};
-            cart.forEach(item => {
-                const orig = item.originId || '658c8a9bc94d7477273b2641';
-                if (!originGroups[orig]) {
-                    originGroups[orig] = { originId: orig, weight: 0, couriers: item.couriers || '' };
-                }
-                const unitW = Number(item.weight) || 500;
-                originGroups[orig].weight += unitW * (item.qty || 1);
-            });
-
-            const groups = Object.values(originGroups);
-
-            try {
-                const groupResults = await Promise.all(groups.map(async grp => {
-                    const formattedCouriers = formatCouriers(grp.couriers);
-                    const res = await fetch('https://api.biteship.com/v1/rates/couriers', {
-                        method: 'POST',
-                        headers: { 'Authorization': BITESHIP_KEY, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            origin_area_id: grp.originId,
-                            destination_area_id: id,
-                            couriers: formattedCouriers,
-                            items: [{ name: 'Barang', description: '-', value: 100000, weight: grp.weight, quantity: 1 }]
-                        })
-                    });
-                    const data = await res.json();
-                    return { resOk: res.ok, data, group: grp };
-                }));
-
-                const anySuccess = groupResults.some(r => r.resOk && r.data.success && Array.isArray(r.data.pricing) && r.data.pricing.length > 0);
-                if (anySuccess) {
-                    const serviceMap = new Map();
-                    groupResults.forEach(r => {
-                        if (r.resOk && r.data.success && Array.isArray(r.data.pricing)) {
-                            r.data.pricing.forEach(p => {
-                                const key = `${p.courier_code || p.courier_name}__${p.courier_service_name || p.courier_service_code}`;
-                                if (!serviceMap.has(key)) {
-                                    serviceMap.set(key, { ...p, price: Number(p.price) || 0 });
-                                } else {
-                                    serviceMap.get(key).price += Number(p.price) || 0;
-                                }
-                            });
-                        }
-                    });
-                    availableRates = Array.from(serviceMap.values());
-                    sel.innerHTML = availableRates.map((p, i) => `<option value="${i}">${(p.courier_name || '').toUpperCase()} ${p.courier_service_name} - Rp ${p.price.toLocaleString('id-ID')}</option>`).join('');
-                    calculateShipping();
-                } else {
-                    const firstErr = groupResults.find(r => !r.resOk || !r.data.success);
-                    const detail = firstErr?.data?.error || firstErr?.data?.message || 'Layanan pengiriman tidak tersedia untuk rute ini.';
-                    sel.innerHTML = `<option value="sim">Tarif Estimasi - Rp 15.000 (${detail})</option>`;
-                    availableRates = [{ courier_name: 'REGULER', courier_service_name: 'Estimasi', price: 15000 }];
-                    calculateShipping();
-                }
-            } catch(e) {
-                sel.innerHTML = '<option value="sim">Tarif Estimasi - Rp 15.000</option>';
-                availableRates = [{ courier_name: 'REGULER', courier_service_name: 'Estimasi', price: 15000 }];
-                calculateShipping();
+        function renderSavedAddresses() {
+            const container = document.getElementById('savedAddressesContainer');
+            const list = document.getElementById('savedAddressesList');
+            if(savedAddresses.length > 0) {
+                container.style.display = 'block';
+                list.innerHTML = savedAddresses.map((adr, index) => `
+                    <div class="saved-address-card" onclick="useSavedAddress(${index})">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
+                            <div><b style="color:var(--primary); font-size:14px;">${adr.name}</b> <span style="color:#888;">(${adr.phone})</span></div>
+                            <span onclick="deleteSavedAddress(event, ${index})" style="color:#ef4444; font-size:18px; cursor:pointer; font-weight:bold; padding:0 5px;" title="Hapus Alamat">×</span>
+                        </div>
+                        ${adr.street}, RT ${adr.rt}/RW ${adr.rw}, Kel. ${adr.village || '-'}, Kec. ${adr.destSearch || '-'}, ${adr.city || '-'}, Prov. ${adr.prov || '-'} - ${adr.zip}
+                    </div>
+                `).join('');
+            } else {
+                container.style.display = 'none';
             }
         }
 
-        function formatCouriers(cStr) {
-            if(!cStr) return 'jne,jnt,sicepat,anteraja,pos';
-            return [...new Set(cStr.split(',').map(s => { let code = s.trim().split('-')[0].trim().toLowerCase().replace(/[^a-z0-9]/g, ''); return code === 'j&t' ? 'jnt' : code; }).filter(Boolean))].join(',');
+        function deleteSavedAddress(event, index) {
+            event.stopPropagation(); 
+            if(confirm("Hapus alamat ini dari daftar tersimpan?")) {
+                savedAddresses.splice(index, 1);
+                localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses));
+                renderSavedAddresses();
+                showToast("Alamat berhasil dihapus", "info");
+            }
         }
 
-        function calculateShipping() {
-            let subtotal = cart.reduce((a, b) => a + (b.price * b.qty), 0);
-            const sel = document.getElementById('courierSelect');
-            if(sel.value !== '' && sel.value !== 'sim' && availableRates[sel.value]) {
-                let r = availableRates[sel.value]; currentShippingCost = r.price; currentCourierName = `${(r.courier_name || '').toUpperCase()} ${r.courier_service_name}`;
-            } else if(sel.value === 'sim') { currentShippingCost = 15000; currentCourierName = 'REGULER (Estimasi)'; }
-            else { currentShippingCost = 0; currentCourierName = ''; }
-            document.getElementById('subtotalText').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
-            document.getElementById('shippingText').innerText = `Rp ${currentShippingCost.toLocaleString('id-ID')}`;
-            document.getElementById('grandTotalText').innerText = `Rp ${(subtotal + currentShippingCost).toLocaleString('id-ID')}`;
+        function useSavedAddress(index) {
+            let adr = savedAddresses[index];
+            document.getElementById('cName').value = adr.name || '';
+            document.getElementById('cPhone').value = adr.phone || '';
+            document.getElementById('cStreet').value = adr.street || '';
+            document.getElementById('cRT').value = adr.rt || '';
+            document.getElementById('cRW').value = adr.rw || '';
+            document.getElementById('cProv').value = adr.prov || '';
+            document.getElementById('cCity').value = adr.city || '';
+            document.getElementById('cVillage').value = adr.village || '';
+            
+            document.getElementById('cDestSearch').value = adr.destSearch || (adr.destName ? adr.destName.split(',')[0].trim() : ''); 
+            document.getElementById('cDestId').value = adr.destId || '';
+            document.getElementById('cDestName').value = adr.destName || '';
+            document.getElementById('cZip').value = adr.zip || '';
+            
+            showToast("Alamat otomatis terisi!", "success");
         }
 
-        function resetShipping() { document.getElementById('courierSelect').innerHTML = '<option value="">-- Pilih Kota Tujuan Dahulu --</option>'; currentShippingCost = 0; currentCourierName = ''; }
+        function clearAddressForm() {
+            ['cName', 'cPhone', 'cStreet', 'cRT', 'cRW', 'cProv', 'cCity', 'cVillage', 'cDestSearch', 'cDestId', 'cDestName', 'cZip'].forEach(id => document.getElementById(id).value = '');
+        }
 
-        function processCheckout() {
-            const name = document.getElementById('custName').value.trim(); const phone = document.getElementById('custPhone').value.trim(); const email = document.getElementById('custEmail').value.trim();
-            const dest = document.getElementById('custDest').value.trim(); const addr = document.getElementById('custAddress').value.trim();
-            if(!name || !phone || !email || !dest || !addr) return alert("Lengkapi semua data pengiriman!");
-            if(!currentCourierName) return alert("Pilih kurir pengiriman terlebih dahulu!");
-            let subtotal = cart.reduce((a, b) => a + (b.price * b.qty), 0); let grandTotal = subtotal + currentShippingCost;
-            const btn = document.getElementById('btnPay'); btn.disabled = true; btn.innerText = "MEMPROSES PEMBAYARAN...";
-            const orderId = 'INV-' + Date.now(); const orderRef = db.ref('orders').push(); const firebaseOrderId = orderRef.key;
-            const orderData = {
-                invoice_no: orderId, firebase_id: firebaseOrderId, customer: { name, phone, email, destination: dest, address: addr },
-                items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, cost: i.cost||0, weight: Number(i.weight)||500, qty: i.qty, origin: i.origin||'', link: i.link||'', images: i.images ? [i.images[0]] : [] })),
-                courier: currentCourierName, shippingCost: currentShippingCost, total: grandTotal, status: 'UNPAID', date: new Date().toLocaleString('id-ID'), timestamp: Date.now()
+        function goToShipping() { 
+            if(cart.length === 0) { showToast("Your cart is empty!", 'warning'); return; }
+            if(!currentUser) { 
+                isCheckoutPending = true;
+                showToast("Silakan Login atau Daftar dulu untuk Checkout!", 'warning'); 
+                openAuthModal(); 
+                return; 
+            }
+            hideAllAreas(); document.getElementById('modalTitle').innerText = "SHIPPING INFO"; 
+            document.getElementById('cEmail').value = currentUser.email;
+            
+            renderSavedAddresses();
+            
+            if(document.getElementById('cName').value === "") document.getElementById('cName').value = currentUser.displayName || '';
+            document.getElementById('shippingArea').style.display = 'block'; 
+        }
+
+        async function calculateShipping() {
+            const cEmail = document.getElementById('cEmail').value; 
+            const cName = document.getElementById('cName').value.trim(); 
+            const cPhone = document.getElementById('cPhone').value.trim(); 
+            const cStreet = document.getElementById('cStreet').value.trim(); 
+            const cRT = document.getElementById('cRT').value.trim(); 
+            const cRW = document.getElementById('cRW').value.trim();
+            const cProv = document.getElementById('cProv').value.trim();
+            const cCity = document.getElementById('cCity').value.trim();
+            const cVillage = document.getElementById('cVillage').value.trim();
+            const cZip = document.getElementById('cZip').value.trim();
+            
+            const destSearch = document.getElementById('cDestSearch').value.trim();
+            const destId = document.getElementById('cDestId').value;
+            const destName = document.getElementById('cDestName').value;
+
+            if(!cName || !cPhone || !cStreet || !cRT || !cRW || !cProv || !cCity || !cVillage || !cZip || !destId || !destSearch) { 
+                showToast("Pastikan semua data alamat wajib diisi dan KECAMATAN DIPILIH dari hasil pencarian Dropdown!", 'error'); 
+                return; 
+            }
+            
+            const cAddress = `${cStreet}, RT ${cRT}/RW ${cRW}, Kel. ${cVillage}, Kec. ${destSearch}, ${cCity}, Prov. ${cProv}, ${cZip}`;
+            let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            if(document.getElementById('saveAddressCheck').checked) {
+                let newAdr = { name: cName, phone: cPhone, street: cStreet, rt: cRT, rw: cRW, prov: cProv, city: cCity, village: cVillage, destSearch: destSearch, destName: destName, destId: destId, zip: cZip };
+                let isDuplicate = savedAddresses.some(a => a.street === newAdr.street && a.name === newAdr.name);
+                if(!isDuplicate) { savedAddresses.push(newAdr); localStorage.setItem('ganketiAddresses', JSON.stringify(savedAddresses)); }
+            }
+
+            pendingOrderData = {
+                customer: { email: cEmail, name: cName, phone: cPhone, address: cAddress },
+                items: cart,
+                subTotal: subTotal
             };
-            orderRef.set(orderData).then(async () => {
-                myOrdersIds.push(firebaseOrderId); localStorage.setItem('ganketi_my_orders', JSON.stringify(myOrdersIds));
-                const response = await fetch('https://ganketi-kasir.vercel.app/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: firebaseOrderId, grossAmount: grandTotal, customer: { name, email, phone } }) });
-                const data = await response.json();
-                if(data.token) {
-                    snap.pay(data.token, {
-                        onSuccess: function(result) { db.ref('orders/' + firebaseOrderId).update({ status: 'PAID' }); alert("Pembayaran Berhasil! Pesanan sedang diproses."); cart = []; saveAndRenderCart(); toggleCart(false); btn.disabled = false; btn.innerText = "BAYAR SEKARANG 💳"; openOrdersModal(); },
-                        onPending: function(result) { alert("Menunggu pembayaran selesai."); cart = []; saveAndRenderCart(); toggleCart(false); btn.disabled = false; btn.innerText = "BAYAR SEKARANG 💳"; openOrdersModal(); },
-                        onError: function(result) { alert("Pembayaran Gagal!"); btn.disabled = false; btn.innerText = "BAYAR SEKARANG 💳"; },
-                        onClose: function() { btn.disabled = false; btn.innerText = "BAYAR SEKARANG 💳"; }
-                    });
-                } else { alert("Gagal mendapatkan token pembayaran: " + (data.error || 'Unknown error')); btn.disabled = false; btn.innerText = "BAYAR SEKARANG 💳"; }
-            });
-        }
 
-        function openOrdersModal() {
-            document.getElementById('ordersModal').style.display = 'flex'; const content = document.getElementById('ordersHistoryContent');
-            if(myOrdersIds.length === 0) return content.innerHTML = `<p style="text-align:center; color:#888; font-size:12px; padding:30px 0;">Belum ada riwayat pesanan.</p>`;
-            content.innerHTML = '<p style="text-align:center; font-size:12px; color:#888;">Memuat data pesanan...</p>';
-            db.ref('orders').once('value', snap => {
-                const ordersVal = snap.val() || {};
-                const list = myOrdersIds.map(id => ordersVal[id] ? { id, ...ordersVal[id] } : null).filter(Boolean).reverse();
-                if(list.length === 0) return content.innerHTML = `<p style="text-align:center; color:#888; font-size:12px;">Belum ada pesanan.</p>`;
-                content.innerHTML = list.map(o => {
-                    let stLabel = { 'UNPAID': 'BELUM BAYAR', 'PAID': 'DIKEMAS', 'SHIPPED': 'DIKIRIM' }[o.status] || o.status;
-                    let resiHtml = o.resi ? `<div style="margin-top:8px; padding:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; color:#15803d; font-weight:700;">📦 No. Resi: ${o.resi}</div>` : '';
-                    let itemsStr = (o.items || []).map(i => `${i.name} (${i.qty}x)`).join(', ');
-                    return `<div class="order-card"><div class="order-header"><div><b style="font-size:13px;">${o.invoice_no}</b><br><span style="font-size:10px; color:#888;">${o.date}</span></div><span class="status-badge st-${o.status}">${stLabel}</span></div><div style="color:#444; margin-bottom:5px;">${itemsStr}</div><div style="color:#666; font-size:11px;">Kurir: ${o.courier} (Rp ${(o.shippingCost||0).toLocaleString('id-ID')})</div><div style="font-weight:700; font-size:13px; margin-top:5px;">Total: Rp ${(o.total||0).toLocaleString('id-ID')}</div>${resiHtml}</div>`;
+            hideAllAreas();
+            document.getElementById('modalTitle').innerText = "OPSI PENGIRIMAN";
+            document.getElementById('shippingOptionsArea').style.display = 'block';
+            document.getElementById('courierListContainer').innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">Menghitung ongkos kirim resmi... ⏳</p>';
+
+            try {
+                let availableCouriers = cart[0].couriers || 'jne,jnt,sicepat';
+                let formatCouriers = availableCouriers.toLowerCase().replace(/j\&t/g, 'jnt').replace(/ /g, '');
+                
+                let originId = cart[0].originId;
+                
+                if(!originId) {
+                    let baseOrigin = cart[0].origin || 'JAKARTA SELATAN';
+                    let cleanOrigin = baseOrigin.replace(/KABUPATEN |KAB\. |KOTA /gi, '').trim();
+                    const getAreaId = async (searchQuery) => {
+                        const res = await fetch(`https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(searchQuery)}`, {
+                            headers: { 'Authorization': BITESHIP_KEY }
+                        });
+                        const data = await res.json();
+                        if(data && data.areas && data.areas.length > 0) return data.areas[0].id;
+                        return null;
+                    };
+                    originId = await getAreaId(cleanOrigin);
+                }
+
+                if(!originId) {
+                    throw new Error("Lokasi toko asal tidak valid/tidak ditemukan.");
+                }
+
+                let totalWeight = cart.reduce((sum, item) => sum + (500 * item.qty), 0);
+                if(totalWeight < 1000) totalWeight = 1000;
+
+                const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
+                    method: 'POST',
+                    headers: { 'Authorization': BITESHIP_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        origin_area_id: originId,
+                        destination_area_id: destId, 
+                        couriers: formatCouriers,
+                        items: [{ name: "Apparel", value: subTotal, weight: totalWeight, quantity: 1 }]
+                    })
+                });
+
+                const rateData = await rateRes.json();
+
+                if(rateData.success && rateData.pricing && rateData.pricing.length > 0) {
+                    let courierHtml = rateData.pricing.map((p, idx) => {
+                        let isChecked = idx === 0 ? 'checked' : '';
+                        let duration = p.duration ? p.duration : '2-4 hari';
+                        return `
+                        <label class="courier-card" onclick="updateShippingTotal(${p.price}, '${p.courier_name.toUpperCase()} - ${p.courier_service_name}')">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <input type="radio" name="courierOption" value="${p.courier_name}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
+                                <div>
+                                    <b style="color:white; font-size:13px; text-transform:uppercase;">${p.courier_name} ${p.courier_service_name}</b><br>
+                                    <span style="font-size:10px; color:#888;">Estimasi tiba ${duration}</span>
+                                </div>
+                            </div>
+                            <b style="color:var(--primary); font-size:13px;">Rp ${p.price.toLocaleString('id-ID')}</b>
+                        </label>`;
+                    }).join('');
+                    
+                    document.getElementById('courierListContainer').innerHTML = courierHtml;
+                    setTimeout(() => { document.querySelector('input[name="courierOption"]:checked').parentElement.parentElement.click(); }, 100);
+                } else {
+                    let errPricing = rateData.error || "Kurir API tidak merespon.";
+                    throw new Error(errPricing);
+                }
+
+            } catch (e) {
+                console.warn("API Biteship error/limit, falling back to simulated rates:", e);
+                
+                let availableCouriers = (cart[0].couriers || 'JNE,J&T').split(',').map(s => s.trim());
+                let baseCost = destName.toUpperCase().includes("JAWA") || destName.toUpperCase().includes("BANDUNG") || destName.toUpperCase().includes("JAKARTA") ? 15000 : 35000;
+                if(destName.toUpperCase().includes("SUMATERA")) baseCost = 25000;
+                if(destName.toUpperCase().includes("KALIMANTAN")) baseCost = 35000;
+                if(destName.toUpperCase().includes("SULAWESI") || destName.toUpperCase().includes("BALI")) baseCost = 45000;
+                if(destName.toUpperCase().includes("PAPUA") || destName.toUpperCase().includes("MALUKU") || destName.toUpperCase().includes("NTT")) baseCost = 60000;
+                
+                let courierHtml = availableCouriers.map((c, idx) => {
+                    let fee = baseCost;
+                    if(c.toUpperCase() === 'JNE') fee += 2000;
+                    if(c.toUpperCase() === 'SICEPAT') fee -= 1000;
+                    if(c.toUpperCase() === 'ANTERAJA') fee += 500;
+                    
+                    let isChecked = idx === 0 ? 'checked' : ''; 
+                    
+                    return `
+                    <label class="courier-card" onclick="updateShippingTotal(${fee}, '${c.toUpperCase()} Reguler (Estimasi)')">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <input type="radio" name="courierOption" value="${c}" ${isChecked} style="width:16px; height:16px; accent-color:#f59e0b;">
+                            <div>
+                                <b style="color:white; font-size:13px;">${c} Reguler</b><br>
+                                <span style="font-size:10px; color:#888;">Estimasi tiba 2-4 hari</span>
+                            </div>
+                        </div>
+                        <b style="color:var(--primary); font-size:13px;">Rp ${fee.toLocaleString('id-ID')}</b>
+                    </label>`;
                 }).join('');
+
+                document.getElementById('courierListContainer').innerHTML = courierHtml + `<p style="font-size:9px; color:#888; text-align:center; margin-top:10px;">*Menggunakan tarif estimasi sistem karena sedang sinkronisasi kurir.</p>`;
+                
+                setTimeout(() => { document.querySelector('input[name="courierOption"]:checked').parentElement.parentElement.click(); }, 100);
+            }
+        }
+
+        function updateShippingTotal(fee, courierName) {
+            selectedShippingCost = fee;
+            selectedCourierName = courierName;
+            
+            let grandTotal = pendingOrderData.subTotal + fee;
+            
+            document.getElementById('sumSubtotal').innerText = `Rp ${pendingOrderData.subTotal.toLocaleString('id-ID')}`;
+            document.getElementById('sumShipping').innerText = `Rp ${fee.toLocaleString('id-ID')}`;
+            document.getElementById('sumGrandTotal').innerText = `Rp ${grandTotal.toLocaleString('id-ID')}`;
+            
+            pendingOrderData.shippingCost = fee;
+            pendingOrderData.courier = courierName;
+            pendingOrderData.total = grandTotal;
+        }
+
+        function selectPaymentMethod(el) {
+            document.querySelectorAll('#paymentArea .payment-method-card').forEach(card => card.classList.remove('selected'));
+            if(el) el.classList.add('selected');
+        }
+
+        function goToPayment() {
+            if(!pendingOrderData.shippingCost) return alert("Pilih jasa pengiriman dulu!");
+            hideAllAreas();
+            document.getElementById('modalTitle').innerText = "RINCIAN TAGIHAN";
+
+            let itemsHtml = pendingOrderData.items.map(i => {
+                return `<div style="display:flex; justify-content:space-between; font-size:12px; border-bottom:1px dashed #333; padding:8px 0;">
+                            <div style="flex:1;"><b>${i.name}</b><br><span style="color:#888;">${i.qty} x Rp ${i.price.toLocaleString('id-ID')}</span></div>
+                            <div style="font-weight:bold; color:white;">Rp ${(i.price * i.qty).toLocaleString('id-ID')}</div>
+                        </div>`;
+            }).join('');
+
+            document.getElementById('paymentArea').innerHTML = `
+                <p style="font-size: 12px; color: #4ade80; margin-bottom: 15px; text-align:center;">🔒 Secured by Midtrans</p>
+                
+                <div style="background:#111; border:1px solid #333; border-radius:8px; padding:15px; margin-bottom:20px;">
+                    <h4 style="font-size:12px; color:#aaa; margin-bottom:10px; text-transform:uppercase; border-bottom:1px solid #333; padding-bottom:5px;">Rincian Pesanan</h4>
+                    ${itemsHtml}
+                    <div style="display:flex; justify-content:space-between; font-size:12px; padding:8px 0; border-bottom:1px solid #333; margin-top:5px;">
+                        <span style="color:#aaa;">Subtotal Produk:</span>
+                        <b style="color:white;">Rp ${pendingOrderData.subTotal.toLocaleString('id-ID')}</b>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; padding:8px 0;">
+                        <span style="color:#aaa;">Ongkos Kirim (${pendingOrderData.courier}):</span>
+                        <b style="color:#ef4444;">Rp ${pendingOrderData.shippingCost.toLocaleString('id-ID')}</b>
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-bottom:20px;">
+                    <span style="font-size:12px; color:#888;">Total yang harus dibayar:</span><br>
+                    <b style="font-size:24px; color:var(--primary);">Rp ${pendingOrderData.total.toLocaleString('id-ID')}</b>
+                </div>
+
+                <button class="btn-main" onclick="processPaymentMidtrans()" style="background:#3b82f6; color:#fff; width:100%; padding:15px; font-weight:bold; border-radius:8px; border:none; font-size:14px; cursor:pointer;">LANJUT KE PEMBAYARAN ➔</button>
+            `;
+            
+            document.getElementById('paymentArea').style.display = 'block';
+        }
+
+        async function processPaymentMidtrans() {
+            if(!pendingOrderData) { alert("Data pesanan kosong, silakan ulangi!"); return; }
+            const btn = document.querySelector('button[onclick="processPaymentMidtrans()"]');
+            if(btn) { btn.innerText = "MEMBUKA PEMBAYARAN... ⏳"; btn.disabled = true; }
+
+            try {
+                const invoiceNumber = "INV-GKT-" + Date.now(); 
+                const orderDate = new Date().toLocaleString('id-ID');
+                const newOrderRef = db.ref('orders').push(); 
+                const firebaseOrderId = newOrderRef.key; 
+
+                const res = await fetch('https://ganketi-kasir.vercel.app/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        order_id: firebaseOrderId, 
+                        amount: pendingOrderData.total,
+                        customer_name: pendingOrderData.customer.name,
+                        customer_email: pendingOrderData.customer.email || 'ganketi@gmail.com',
+                        items: pendingOrderData.items,
+                        shipping_cost: pendingOrderData.shippingCost,
+                        courier: pendingOrderData.courier
+                    })
+                });
+                
+                const midtransData = await res.json();
+                
+                if(midtransData.token) {
+                    await newOrderRef.set({ 
+                        invoice_no: invoiceNumber, 
+                        date: orderDate, 
+                        customer: pendingOrderData.customer, 
+                        items: pendingOrderData.items, 
+                        shippingCost: pendingOrderData.shippingCost, 
+                        courier: pendingOrderData.courier,           
+                        total: pendingOrderData.total, 
+                        status: "UNPAID", 
+                        payment_token: midtransData.token,
+                        timestamp: Date.now() 
+                    });
+
+                    cart = []; localStorage.setItem('ganketiCart', JSON.stringify(cart)); updateCartCount();
+                    
+                    window.snap.pay(midtransData.token, {
+                        onSuccess: function(result){
+                            db.ref('orders/' + firebaseOrderId).update({ status: 'PAID' });
+                            showToast("Pembayaran Berhasil! ✅", "success");
+                            closeModal();
+                        },
+                        onPending: function(result){
+                            showToast("Menunggu Pembayaran (Pending) ⏳", "info");
+                            openMyOrders('UNPAID');
+                        },
+                        onError: function(result){
+                            showToast("Pembayaran Gagal ❌", "error");
+                            if(btn) { btn.disabled = false; btn.innerText = "LANJUT KE PEMBAYARAN ➔"; }
+                        },
+                        onClose: function(){
+                            showToast("Pembayaran ditunda. Cek di Track Order.", "warning");
+                            openMyOrders('UNPAID');
+                        }
+                    });
+
+                } else {
+                    alert("Gagal dari Midtrans: " + JSON.stringify(midtransData));
+                    if(btn) { btn.disabled = false; btn.innerText = "LANJUT KE PEMBAYARAN ➔"; }
+                }
+            } catch(e) {
+                alert("Gagal konek ke server: " + e.message);
+                if(btn) { btn.disabled = false; btn.innerText = "LANJUT KE PEMBAYARAN ➔"; }
+            }
+        }
+
+        function openMyOrders(initialTab = 'ALL') {
+            if(!currentUser) { showToast("Please Sign In first!", 'warning'); setTimeout(() => handleAuth(), 1500); return; }
+            hideAllAreas(); document.getElementById('modalTitle').innerText = "TRACK ORDER";
+            document.getElementById('historyArea').style.display = 'block'; document.getElementById('mainModal').style.display = 'flex';
+            
+            let tabs = document.querySelectorAll('.h-tab-btn');
+            tabs.forEach(t => t.classList.remove('active'));
+            if(initialTab === 'UNPAID') tabs[0].classList.add('active');
+            else if(initialTab === 'PAID') tabs[1].classList.add('active');
+            else if(initialTab === 'SHIPPED') tabs[2].classList.add('active');
+            else if(initialTab === 'SELESAI') tabs[3].classList.add('active');
+            
+            document.getElementById('historyList').innerHTML = `<p style="text-align:center; color:var(--text-dim); padding:20px;">Loading data...</p>`;
+            
+            db.ref('orders').orderByChild('customer/email').equalTo(currentUser.email).once('value').then(snapshot => {
+                const data = snapshot.val();
+                if(!data) { document.getElementById('historyList').innerHTML = `<p style="text-align:center; color:var(--text-dim); padding:40px 20px;">Belum ada pesanan.</p>`; return; }
+                
+                globalUserOrders = Object.keys(data).map(k => ({id: k, ...data[k]})).sort((a,b) => b.timestamp - a.timestamp);
+                renderHistoryItems(initialTab);
             });
         }
-        function closeOrdersModal() { document.getElementById('ordersModal').style.display = 'none'; }
 
-        db.ref('products').on('value', snap => { allProducts = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})) : []; renderCatalog(); });
-        db.ref('ui_banners').on('value', snap => { renderBanners(snap.val() ? Object.values(snap.val()) : []); });
-        db.ref('ui_categories').on('value', snap => { let cats = snap.val() ? Object.keys(snap.val()).map(k => ({id:k, ...snap.val()[k]})).sort((a,b)=>(a.order||a.timestamp)-(b.order||b.timestamp)) : []; renderCategoryRail(cats); });
-        db.ref('ui_featured_cats').on('value', snap => { renderFeaturedCats(snap.val() ? Object.values(snap.val()) : []); });
+        function renderHistoryItems(filterStatus, btnEl = null) {
+            if(btnEl) {
+                document.querySelectorAll('.h-tab-btn').forEach(t => t.classList.remove('active'));
+                btnEl.classList.add('active');
+            }
 
-        saveAndRenderCart();
+            const list = document.getElementById('historyList');
+            let filteredOrders = globalUserOrders;
+            
+            if(filterStatus !== 'ALL') {
+                filteredOrders = globalUserOrders.filter(o => o.status === filterStatus);
+            }
+
+            if(filteredOrders.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-dim); padding:40px 20px;">Tidak ada pesanan di kategori ini.</p>`;
+                return;
+            }
+
+            let historyHtml = ''; 
+            filteredOrders.forEach(order => { 
+                let itemsHtml = order.items.map(i => {
+                    let imgUrl = i.images ? i.images[0] : (i.image ? i.image : 'https://via.placeholder.com/50');
+                    return `<div class="item-row"><img src="${imgUrl}" class="item-img"><div style="flex:1;"><div style="font-size:12px; font-weight:bold; color:#fff;">${i.name}</div><div style="font-size:10px; color:#888;">${i.qty}x @ Rp ${i.price.toLocaleString('id-ID')}</div></div><div style="font-size:12px; font-weight:bold; color:var(--primary);">Rp ${(i.price * i.qty).toLocaleString('id-ID')}</div></div>`;
+                }).join('');
+
+                let statusLabel = order.status;
+                if(statusLabel === 'UNPAID') statusLabel = 'MENUNGGU PEMBAYARAN';
+                if(statusLabel === 'PAID') statusLabel = 'DIPROSES';
+
+                let actionButtons = '';
+                
+                if(order.status === 'UNPAID') {
+                    actionButtons = `
+                    <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px; border-top:1px dashed #333; padding-top:15px;">
+                        <button onclick="downloadInvoice('${order.invoice_no}')" style="width:100%; background:transparent; border:1px solid #aaa; color:#aaa; padding:8px 0; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">📄 UNDUH TAGIHAN (INVOICE)</button>
+                        <div style="display:flex; gap:10px;">
+                            <button onclick="cancelOrder('${order.id}')" style="flex:1; background:transparent; border:1px solid #ef4444; color:#ef4444; padding:8px 0; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">BATALKAN</button>
+                            <button onclick="resumePayment('${order.payment_token}', '${order.id}')" style="flex:2; background:#3b82f6; border:none; color:#fff; padding:8px 0; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">LANJUT BAYAR ➔</button>
+                        </div>
+                    </div>`;
+                } 
+                else if(order.status === 'PAID') {
+                    actionButtons = `
+                    <div style="margin-top:15px; text-align:right; border-top:1px dashed #333; padding-top:15px;">
+                        <button onclick="downloadInvoice('${order.invoice_no}')" style="background:transparent; border:1px solid #fff; color:#fff; padding:8px 15px; border-radius:4px; font-size:10px; font-weight:bold; letter-spacing:1px; cursor:pointer;">📄 INVOICE</button>
+                    </div>`;
+                }
+                else if(order.status === 'SHIPPED') {
+                    actionButtons = `
+                    <div style="margin-top:12px; padding:10px; background:#111; border-radius:6px; border:1px solid #333;">
+                        <span style="font-size:10px; color:#888;">No. Resi:</span><br>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                            <b style="color:#4ade80; font-size:14px;">${order.resi}</b>
+                            <div style="display:flex; gap:5px;">
+                                <button onclick="navigator.clipboard.writeText('${order.resi}'); showToast('Resi disalin!', 'success');" style="background:#333; color:white; border:none; padding:6px 10px; border-radius:4px; font-size:10px; cursor:pointer;">COPY</button>
+                                <a href="https://cekresi.com/?noresi=${order.resi}" target="_blank" style="background:#f59e0b; color:black; border:none; padding:6px 10px; border-radius:4px; font-size:10px; text-decoration:none; text-align:center; font-weight:bold;">LACAK</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:15px; display:flex; justify-content:space-between; border-top:1px dashed #333; padding-top:15px;">
+                        <button onclick="downloadInvoice('${order.invoice_no}')" style="background:transparent; border:1px solid #888; color:#888; padding:8px 15px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer;">📄 INVOICE</button>
+                        <button onclick="completeOrder('${order.id}')" style="background:#4ade80; border:none; color:#000; padding:8px 15px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">PESANAN DITERIMA ✅</button>
+                    </div>`;
+                }
+                else if(order.status === 'SELESAI') {
+                    actionButtons = `
+                    <div style="margin-top:15px; text-align:right; border-top:1px dashed #333; padding-top:15px;">
+                        <button onclick="downloadInvoice('${order.invoice_no}')" style="background:transparent; border:1px solid #4ade80; color:#4ade80; padding:8px 15px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer;">📄 UNDUH INVOICE FINAL</button>
+                    </div>`;
+                }
+
+                historyHtml += `
+                <div class="invoice-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px dashed var(--border); padding-bottom:10px;">
+                        <div>
+                            <b style="color:#3b82f6; font-size:13px;">${order.invoice_no}</b><br>
+                            <span style="font-size:10px; color:#888;">📅 ${order.date}</span>
+                        </div>
+                        <div><span class="status-badge status-${order.status}">${statusLabel}</span></div>
+                    </div>
+                    
+                    <div style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #222; margin-bottom:10px;">
+                        ${itemsHtml}
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-dim); line-height:1.5;">
+                        <div>Penerima: <b style="color:#ccc;">${order.customer.name}</b></div>
+                        <div style="text-align:right;">Total Tagihan:<br><b style="color:#f59e0b; font-size:15px;">Rp ${order.total.toLocaleString('id-ID')}</b></div>
+                    </div>
+                    ${actionButtons}
+                </div>`; 
+            });
+            list.innerHTML = historyHtml;
+        }
+
+        function resumePayment(token, orderId) {
+            if(!token) return showToast("Token kadaluarsa, silakan buat pesanan baru.", "error");
+            window.snap.pay(token, {
+                onSuccess: function(result){
+                    db.ref('orders/' + orderId).update({ status: 'PAID' }).then(() => {
+                        showToast("Pembayaran Berhasil! ✅", "success");
+                        openMyOrders('PAID');
+                    });
+                },
+                onPending: function(result){ showToast("Menunggu Pembayaran (Pending)", "info"); },
+                onError: function(result){ showToast("Pembayaran Gagal", "error"); },
+                onClose: function(){ showToast("Anda menutup halaman pembayaran", "warning"); }
+            });
+        }
+
+        function cancelOrder(orderId) {
+            if(confirm("Yakin ingin membatalkan pesanan ini?")) {
+                db.ref('orders/' + orderId).update({ status: 'CANCELED' }).then(() => {
+                    showToast("Pesanan Dibatalkan.", "info");
+                    openMyOrders('ALL');
+                });
+            }
+        }
+
+        function completeOrder(orderId) {
+            if(confirm("Apakah paket sudah Anda terima dengan baik?")) {
+                db.ref('orders/' + orderId).update({ status: 'SELESAI' }).then(() => {
+                    showToast("Terima kasih! Pesanan Selesai.", "success");
+                    openMyOrders('SELESAI');
+                });
+            }
+        }
+
+        function downloadInvoice(invNo) {
+            const order = globalUserOrders.find(o => o.invoice_no === invNo);
+            if(!order) return showToast("Data pesanan tidak ditemukan", "error");
+
+            showToast("Menyiapkan file Tagihan... ⏳", "info");
+
+            let shipCost = order.shippingCost || 0;
+            let courierName = order.courier || '-';
+            let subtotal = order.total - shipCost;
+            
+            let statusLabel = order.status === 'PAID' ? 'LUNAS (DIPROSES)' : 
+                              (order.status === 'SHIPPED' ? 'LUNAS (DIKIRIM)' : 
+                              (order.status === 'UNPAID' ? 'BELUM LUNAS / TAGIHAN' : order.status));
+            
+            let statusBgColor = order.status === 'UNPAID' ? '#ef4444' : '#000';
+
+            let custName = order.customer && order.customer.name ? order.customer.name : '-';
+            let custPhone = order.customer && order.customer.phone ? order.customer.phone : '-';
+            let custAddress = order.customer && order.customer.address ? order.customer.address : '-';
+
+            let itemsHtml = order.items.map(i => `
+                <tr>
+                    <td style="border-bottom: 1px solid #ddd; padding: 12px 5px; vertical-align: middle;"><b>${i.name || 'Produk'}</b><br><span style="color:#666; font-size:11px;">Size: ${i.sizes || 'All Size'} | Color: ${i.color || 'Default'}</span></td>
+                    <td style="border-bottom: 1px solid #ddd; padding: 12px 5px; text-align:center; vertical-align: middle;">${i.qty || 1}</td>
+                    <td style="border-bottom: 1px solid #ddd; padding: 12px 5px; text-align:right; vertical-align: middle;">Rp ${(i.price || 0).toLocaleString('id-ID')}</td>
+                    <td style="border-bottom: 1px solid #ddd; padding: 12px 5px; text-align:right; font-weight:bold; vertical-align: middle;">Rp ${((i.price || 0) * (i.qty || 1)).toLocaleString('id-ID')}</td>
+                </tr>
+            `).join('');
+
+            const invoiceHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                <style>
+                    body { margin: 0; padding: 0; background: #fff; }
+                    .invoice-box { padding: 30px; font-family: Helvetica, Arial, sans-serif; width: 800px; box-sizing: border-box; background: #fff; color: #000; }
+                    table { width: 100%; border-collapse: collapse; }
+                </style>
+                </head>
+                <body>
+                <div class="invoice-box" id="realPrintArea">
+                    <table style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
+                        <tr>
+                            <td style="text-align: left; vertical-align: middle;">
+                                <span style="font-family: 'Oswald', sans-serif; font-size: 32px; font-weight: bold; letter-spacing: 2px;">GANKETI</span>
+                            </td>
+                            <td style="text-align: right; vertical-align: middle;">
+                                <span style="font-size: 24px; font-weight: bold; color: #888; letter-spacing: 4px;">INVOICE</span>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="margin-bottom: 30px; font-size: 13px; line-height: 1.6;">
+                        <tr>
+                            <td style="vertical-align: top; width: 50%; padding-right: 20px;">
+                                <b style="color:#000;">DITERBITKAN UNTUK:</b><br><br>
+                                <b style="font-size:14px;">${custName}</b><br>${custPhone}<br>${custAddress}
+                            </td>
+                            <td style="vertical-align: top; width: 50%; text-align: right;">
+                                <b style="color:#000;">DETAIL PESANAN:</b><br><br>
+                                <b>No. Invoice:</b> ${order.invoice_no}<br>
+                                <b>Tanggal:</b> ${order.date}<br><br>
+                                <span style="display: inline-block; padding: 5px 15px; background: ${statusBgColor}; color: #fff; font-weight: bold; letter-spacing: 2px; font-size: 12px; border-radius: 4px;">${statusLabel}</span>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="margin-bottom: 30px; font-size: 13px;">
+                        <thead>
+                            <tr style="background-color: #f9f9f9;">
+                                <th style="border-bottom: 2px solid #000; padding: 10px 5px; text-align: left; font-weight: bold; text-transform: uppercase;">Deskripsi Produk</th>
+                                <th style="border-bottom: 2px solid #000; padding: 10px 5px; text-align: center; font-weight: bold; text-transform: uppercase;">Qty</th>
+                                <th style="border-bottom: 2px solid #000; padding: 10px 5px; text-align: right; font-weight: bold; text-transform: uppercase;">Harga</th>
+                                <th style="border-bottom: 2px solid #000; padding: 10px 5px; text-align: right; font-weight: bold; text-transform: uppercase;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                    </table>
+
+                    <table style="font-size: 14px;">
+                        <tr>
+                            <td style="width: 50%;"></td>
+                            <td style="width: 50%;">
+                                <table>
+                                    <tr>
+                                        <td style="padding: 6px 0; text-align: left;">Subtotal Produk</td>
+                                        <td style="padding: 6px 0; text-align: right;">Rp ${subtotal.toLocaleString('id-ID')}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 6px 0; text-align: left;">Ongkos Kirim (${courierName})</td>
+                                        <td style="padding: 6px 0; text-align: right;">Rp ${shipCost.toLocaleString('id-ID')}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 12px 0 0 0; text-align: left; font-size: 16px; font-weight: bold; border-top: 2px solid #000; margin-top: 5px;">TOTAL TAGIHAN</td>
+                                        <td style="padding: 12px 0 0 0; text-align: right; font-size: 16px; font-weight: bold; border-top: 2px solid #000; margin-top: 5px;">Rp ${order.total.toLocaleString('id-ID')}</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; margin-top: 50px; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 20px;">
+                        Terima kasih telah berbelanja di GANKETI. Authentic Streetwear since 2026.<br>
+                        Jika ada pertanyaan, hubungi ganketistore@gmail.com atau WhatsApp 0851-7995-0609.
+                    </div>
+                </div>
+                </body>
+                </html>
+            `;
+
+            let iframe = document.createElement('iframe');
+            iframe.style.position = 'absolute';
+            iframe.style.width = '850px';
+            iframe.style.height = '1200px'; 
+            iframe.style.left = '-10000px';
+            iframe.style.top = '0';
+            document.body.appendChild(iframe);
+
+            iframe.contentWindow.document.open();
+            iframe.contentWindow.document.write(invoiceHTML);
+            iframe.contentWindow.document.close();
+
+            setTimeout(() => {
+                let elementToPrint = iframe.contentWindow.document.getElementById('realPrintArea');
+
+                var opt = {
+                  margin:       10,
+                  filename:     `${order.invoice_no}.pdf`,
+                  image:        { type: 'jpeg', quality: 1 },
+                  html2canvas:  { scale: 2, useCORS: true }, 
+                  jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(elementToPrint).save().then(() => {
+                    showToast("Tagihan berhasil diunduh! ✅", "success");
+                    document.body.removeChild(iframe);
+                });
+            }, 500); 
+        }
+
     </script>
 </body>
 </html>
